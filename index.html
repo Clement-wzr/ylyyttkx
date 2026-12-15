@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#030817" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307142b'/%3E%3Cpath d='M16 5.5c.7 6.7 2.3 8.3 9 9-6.7.7-8.3 2.3-9 9-.7-6.7-2.3-8.3-9-9 6.7-.7 8.3-2.3 9-9Z' fill='%238ec4ff'/%3E%3C/svg%3E" />
 <title>圣诞树 · 手势粒子</title>
-<meta name="description" content="一棵会回应掌心的蓝色粒子圣诞树，树顶是黄色星星。握拳凝聚，张开化为蓝色光球；九张带圣诞相框和圣诞帽的照片贴在正面，比 OK 原地放大掌心准星指向的一张，比耶打开一封来信。" />
+<meta name="description" content="握拳聚成圣诞树，单掌张开化为光球，双掌张开让粒子绽放，九张照片在大雪中排成九宫格。点开雪中的福袋，收下圣诞祝福。" />
 
 <style>
   :root {
@@ -1197,6 +1197,23 @@
     .toast, .btn, .camera-card { transition-duration: .01s; }
     .bless-star, .story.is-turning::after { animation: none !important; }
   }
+  #albumBtn[hidden], body.story-open #christmas-weather { display: none; }
+  @media (max-width: 420px) {
+    .controls:has(#albumBtn:not([hidden])) .btn { padding: 0 9px; }
+    .controls:has(#albumBtn:not([hidden])) .btn-icon { display: none; }
+  }
+  @media (max-width: 340px) {
+    .topbar { padding-inline: 9px; }
+    .controls { gap: 4px; }
+    .controls:has(#albumBtn:not([hidden])) .btn { padding: 0 6px; }
+  }
+  @media (max-width: 760px) and (max-height: 680px) {
+    body:has(#albumBtn.active) .camera-card.visible:not(.failed) {
+      top: auto; bottom: 10px; left: 10px; width: clamp(94px, 28vw, 122px);
+    }
+    body:has(#albumBtn.active) .camera-card .privacy { display: none; }
+  }
+  body:has(#albumBtn.active) .camera-card.failed { visibility: hidden; opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -1222,6 +1239,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8 3H5.5A2.5 2.5 0 0 0 3 5.5V8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M16 21h2.5a2.5 2.5 0 0 0 2.5-2.5V16"/>
         </svg>
+      </button>
+      <button class="btn" id="albumBtn" type="button" hidden aria-pressed="false" title="模拟双掌张开，展开或收起九宫格（B）">
+        <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 3h5v5H3zm6.5 0h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5zM3 16h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5z"/>
+        </svg></span>
+        <span class="btn-label" id="albumLabel">双掌</span>
       </button>
       <button class="btn" id="demoBtn" type="button">
         <span class="btn-icon">
@@ -1334,6 +1357,7 @@
     <p class="sr-only" id="storyA11y"></p>
   </section>
 
+<script src="./festive-weather.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1691,7 +1715,7 @@
     c.fillText(`PHOTO 0${index + 1}`, 0, h * 0.22);
   }
 
-  function drawChristmasFrame(outerW, outerH, frame, focusEase, seed) {
+  function drawChristmasFrame(photoCtx, outerW, outerH, frame, focusEase, seed) {
     const inset = Math.max(1, frame * 0.34);
     const x = -outerW / 2 + inset;
     const y = -outerH / 2 + inset;
@@ -1733,7 +1757,7 @@
     photoCtx.restore();
   }
 
-  function drawSantaHat(outerW, outerH, frame, seed) {
+  function drawSantaHat(photoCtx, outerW, outerH, frame, seed) {
     const hatW = clamp(outerW * 0.3, 13, 78);
     const hatH = hatW * 0.78;
     const cuffH = Math.max(3.2, hatH * 0.27);
@@ -1809,7 +1833,7 @@
     photoCtx.restore();
   }
 
-  function drawPhotoCard(card, drawX, drawY, contentW, contentH, frame, rotation, alpha, focusEase) {
+  function paintCard(photoCtx, card, drawX, drawY, contentW, contentH, frame, rotation, alpha, focusEase) {
     const outerW = contentW + frame * 2;
     const outerH = contentH + frame * 2;
     photoCtx.save();
@@ -1836,7 +1860,18 @@
     roundRectPath(photoCtx, -contentW / 2, -contentH / 2, contentW, contentH, 1.2);
     photoCtx.clip();
     if (card.loaded) {
-      photoCtx.drawImage(card.image, -contentW / 2, -contentH / 2, contentW, contentH);
+      if (albumVisible()) {
+        // 小图填满等大的方框，放大时平滑恢复完整画幅。
+        const image = card.image;
+        const boxRatio = contentW / contentH;
+        const sw = Math.min(image.naturalWidth, image.naturalHeight * boxRatio);
+        const sh = Math.min(image.naturalHeight, image.naturalWidth / boxRatio);
+        const cropY = [.40, .57, .50, .37, .50, .51, .40, .55, .22][card.index];
+        photoCtx.drawImage(image, (image.naturalWidth - sw) * .5, (image.naturalHeight - sh) * cropY,
+          sw, sh, -contentW / 2, -contentH / 2, contentW, contentH);
+      } else {
+        photoCtx.drawImage(card.image, -contentW / 2, -contentH / 2, contentW, contentH);
+      }
     } else {
       drawPhotoPlaceholder(photoCtx, contentW, contentH, card.index);
     }
@@ -1847,21 +1882,187 @@
     roundRectPath(photoCtx, -contentW / 2, -contentH / 2, contentW, contentH, 1.2);
     photoCtx.stroke();
 
-    drawChristmasFrame(outerW, outerH, frame, focusEase, card.index);
-    drawSantaHat(outerW, outerH, frame, card.index);
+    drawChristmasFrame(photoCtx, outerW, outerH, frame, focusEase, card.index);
+    drawSantaHat(photoCtx, outerW, outerH, frame, card.index);
 
     photoCtx.restore();
   }
 
+  // 相框、装饰和缩略图按实际像素缓存。放大时直接用原始照片。
+  function drawPhotoCard(card, x, y, w, h, edge, rotation, alpha, focus) {
+    if (focus || !card.loaded) {
+      paintCard(photoCtx, card, x, y, w, h, edge, rotation, alpha, focus);
+      return;
+    }
+    const grid = albumVisible();
+    const cacheKey = grid ? "square" : "orb";
+    let thumbnail = card[cacheKey];
+    if (!thumbnail) {
+      const size = grid ? gridSide() : w;
+      const height = grid ? size : h;
+      const frame = grid ? clamp(size * .062, 1.6, 5) : edge;
+      const scale = Math.max(1.5, view.dpr);
+      const tile = document.createElement("canvas");
+      tile.width = Math.ceil((size + frame * 2 + 56) * scale);
+      tile.height = Math.ceil((height + frame * 2 + 76) * scale);
+      const c = tile.getContext("2d");
+      c.setTransform(scale, 0, 0, scale, tile.width / 2, tile.height / 2);
+      c.imageSmoothingQuality = "high";
+      paintCard(c, card, 0, 0, size, height, frame, 0, 1, 0);
+      thumbnail = card[cacheKey] = { tile, w: tile.width / scale / size, h: tile.height / scale / height };
+    }
+    const tw = thumbnail.w * w, th = thumbnail.h * h;
+    photoCtx.save();
+    photoCtx.translate(x, y);
+    if (rotation) photoCtx.rotate(rotation);
+    photoCtx.globalAlpha = alpha;
+    photoCtx.drawImage(thumbnail.tile, -tw * .5, -th * .5, tw, th);
+    photoCtx.restore();
+  }
+
+  let gridPainted = false, photosBlank = false;
   function clearPhotoCanvas() {
+    gridPainted = false;
     photoCtx.clearRect(0, 0, view.w, view.h);
   }
 
+  // 双掌触发时，先用原有的粒子动画将光球移到中间。
+  const album = { phase: "off", since: 0, charge: 0, sparks: [], originX: 0, originY: 0 };
+  const albumBtn = $("albumBtn");
+  const albumLabel = $("albumLabel");
+  const albumVisible = () => album.phase === "burst" || album.phase === "grid";
+
+  function resetPhotoSelection() {
+    app.photoDebugFocus = app.photoAimIndex = app.photoFocusIndex = -1;
+    app.photoFocusHoldUntil = 0;
+    for (const card of photoCards) card.focus = 0;
+  }
+
+  function closeAlbum() {
+    if (album.phase === "off") return;
+    album.phase = "off";
+    window.ChristmasWeather.setHeavy(false);
+    treeCanvas.style.visibility = "";
+    ctx.clearRect(0, 0, view.w, view.h);
+    drawTree.last = 0;
+    album.sparks.length = 0;
+    resetPhotoSelection();
+    app.demo.down = app.demo.keyOpen = app.demo.debugOpen = false;
+  }
+
+  function startAlbum(now) {
+    if (story.open || album.phase !== "off") return;
+    resetPhotoSelection();
+    album.phase = "charge";
+    album.since = now;
+    album.charge = reducedMotion ? 230 : lerp(760, 280, app.openness);
+  }
+
+  function updateAlbum(now) {
+    const age = now - album.since;
+    if (album.phase === "charge" && age >= album.charge && (app.openness > .9 || age > 1250 || reducedMotion)) {
+      album.phase = "burst";
+      window.ChristmasWeather.setHeavy(true);
+      ctx.clearRect(0, 0, view.w, view.h);
+      album.since = now;
+      const {x, y, r} = app.sphere;
+      album.originX = x / view.w;
+      album.originY = y / view.h;
+      const radius = Math.max(1, r);
+      const reach = Math.hypot(view.w, view.h) * (reducedMotion ? .09 : .58);
+      const scale = clamp(view.treeH / 700, .66, 1.32);
+      album.sparks = particles.map((p, i) => {
+        const dx = p.x - x, dy = p.y - y;
+        const angle = Math.atan2(dy, dx) + rand(-.11, .11);
+        const depth = Math.min(1, Math.hypot(dx, dy) / radius);
+        const travel = reach * (.27 + depth * .82) * rand(.34, 1.28);
+        const warm = i % 13 === 0;
+        return {
+          dx, dy, vx: Math.cos(angle) * travel, vy: Math.sin(angle) * travel,
+          life: rand(.82, 1.86), delay: rand(0, .075), size: Math.min(20, p.size * scale * rand(1.05, 1.75)),
+          sprite: warm ? getSprite("starGold") : p.sprite, warm,
+          light: warm || p.kind === "light" || p.kind === "star", phase: p.phase
+        };
+      });
+      app.openness = app.openTarget = 0;
+    } else if (album.phase === "burst" && age >= 1950) {
+      album.phase = "grid";
+      ctx.clearRect(0, 0, view.w, view.h);
+      treeCanvas.style.visibility = "hidden";
+      album.sparks.length = 0;
+    }
+  }
+
+  function drawBurst(now) {
+    if (album.phase !== "burst") return;
+    const age = (now - album.since) / 1000;
+    const cx = album.originX * view.w, cy = album.originY * view.h;
+    const gravity = (reducedMotion ? 12 : 72) * Math.min(1.3, view.h / 800);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const flash = 1 - smoothstep(0, .44, age);
+    if (flash > 0 && !reducedMotion) {
+      const diameter = app.sphere.r * (2.2 + age * 5);
+      ctx.globalAlpha = .43 * flash;
+      ctx.drawImage(getSprite("mint"), cx - diameter / 2, cy - diameter / 2, diameter, diameter);
+      ctx.globalAlpha = .29 * flash;
+      ctx.drawImage(starFlareSprite, cx - diameter / 2, cy - diameter / 2, diameter, diameter);
+    }
+    for (const s of album.sparks) {
+      const t = Math.max(0, age - s.delay);
+      if (t >= s.life) continue;
+      const drag = Math.exp(-2.65 * t);
+      const x = cx + s.dx + s.vx * (1 - drag);
+      const y = cy + s.dy + s.vy * (1 - drag) + gravity * t * t;
+      if (x < -30 || x > view.w + 30 || y < -30 || y > view.h + 30) continue;
+      const fade = 1 - smoothstep(.1, 1, t / s.life);
+      const size = s.size * (.53 + .64 * fade);
+      const alpha = fade * (.78 + .22 * Math.sin(13 * t + s.phase));
+      if (s.light && !reducedMotion && t > .01 && t < .92) {
+        const tail = drag * Math.min(.084, .6 * t);
+        ctx.globalAlpha = .52 * alpha;
+        ctx.beginPath();
+        ctx.moveTo(x - tail * s.vx, y - tail * s.vy - gravity * t * .06);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = s.warm ? "#ffd484" : "#a5e2ff";
+        ctx.lineWidth = Math.max(.5, size * .068);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(s.sprite, x - size * .5, y - size * .5, size, size);
+    }
+    ctx.restore();
+  }
+
+  function gridSide() {
+    return Math.min(86, view.treeH * .116, view.w * .164, view.h * .102);
+  }
+
+  function arrangeGrid(now) {
+    const side = gridSide();
+    const pitch = side * 1.53;
+    const entrance = reducedMotion ? 1 : smoothstep(200, 930, now - album.since);
+    for (const card of photoCards) {
+      const col = card.index % 3 - 1, row = Math.floor(card.index / 3) - 1;
+      const step = pitch * lerp(.64, 1, entrance);
+      card.x = view.w / 2 + col * step;
+      card.y = view.h / 2 + row * step;
+      card.baseW = card.baseH = side * lerp(.36, 1, entrance);
+      card.rotation = 0;
+      card.visible = entrance;
+    }
+  }
+
+
   function drawPhotoCloud(now, dt) {
     const open = app.openness;
-    const presence = smoothstep(0.36, 0.78, open) * smoothstep(0.08, 0.75, app.intro);
+    const grid = albumVisible();
+    const presence = grid ? smoothstep(160, 680, now - album.since)
+      : album.phase === "charge" ? 0
+      : smoothstep(0.36, 0.78, open) * smoothstep(0.08, 0.75, app.intro);
     if (presence < 0.008 || !view.w || !photoCards.length) {
-      clearPhotoCanvas();
+      if (!photosBlank) clearPhotoCanvas();
+      photosBlank = true;
       app.photoFocusIndex = -1;
       app.photoFocusHoldUntil = 0;
       app.photoAimIndex = -1;
@@ -1870,6 +2071,10 @@
 
     const t = now / 1000;
     const sphereR = Math.max(1, app.sphere.r);
+    photosBlank = false;
+    const still = grid && now - album.since >= 980 && app.gesture !== "open" && app.gesture !== "ok"
+      && app.photoFocusIndex < 0 && app.photoDebugFocus < 0 && photoCards.every(card => !card.focus && card.loaded);
+    if (still && gridPainted) return;
 
     clearPhotoCanvas();
     photoCtx.globalCompositeOperation = "source-over";
@@ -1877,40 +2082,45 @@
     photoCtx.imageSmoothingEnabled = true;
     photoCtx.imageSmoothingQuality = "high";
 
-    for (const card of photoCards) {
-      const layout = PHOTO_LAYOUT[card.index];
-      const boxW = view.treeH * 0.052 * layout.scale;
-      const boxH = view.treeH * 0.065 * layout.scale;
-      let contentW = boxW;
-      let contentH = boxW / Math.max(0.4, card.aspect);
-      if (contentH > boxH) {
-        contentH = boxH;
-        contentW = boxH * Math.max(0.4, card.aspect);
-      }
-      card.baseW = contentW;
-      card.baseH = contentH;
+    if (grid) {
+      arrangeGrid(now);
+    } else {
+      for (const card of photoCards) {
+        const layout = PHOTO_LAYOUT[card.index];
+        const boxW = view.treeH * 0.052 * layout.scale;
+        const boxH = view.treeH * 0.065 * layout.scale;
+        let contentW = boxW;
+        let contentH = boxW / Math.max(0.4, card.aspect);
+        if (contentH > boxH) {
+          contentH = boxH;
+          contentW = boxH * Math.max(0.4, card.aspect);
+        }
+        card.baseW = contentW;
+        card.baseH = contentH;
 
-      const clusterScale = sphereR * PHOTO_CLUSTER_SCALE;
-      const drift = t * 0.34 + layout.phase;
-      const orbOffsetX = layout.nx * clusterScale;
-      const orbOffsetY = layout.ny * clusterScale;
-      card.x = app.sphere.x
-        + orbOffsetX
-        + Math.sin(drift) * 3.2;
-      card.y = app.sphere.y
-        + orbOffsetY
-        + Math.cos(drift * 0.82 + 0.6) * 2.6;
-      card.rotation = layout.rotation;
-      card.visible = presence;
+        const clusterScale = sphereR * PHOTO_CLUSTER_SCALE;
+        const drift = t * 0.34 + layout.phase;
+        const orbOffsetX = layout.nx * clusterScale;
+        const orbOffsetY = layout.ny * clusterScale;
+        card.x = app.sphere.x
+          + orbOffsetX
+          + Math.sin(drift) * 3.2;
+        card.y = app.sphere.y
+          + orbOffsetY
+          + Math.cos(drift * 0.82 + 0.6) * 2.6;
+        card.rotation = layout.rotation;
+        card.visible = presence;
+      }
     }
 
-    const canUsePhotos = presence > 0.22 && !story.open;
+    const canUsePhotos = presence > (grid ? .95 : .22) && !story.open;
+    const canAim = !grid || (app.mode === "camera" && (app.gesture === "open" || app.gesture === "ok"));
     const okGesture = canUsePhotos && app.mode === "camera" && app.gesture === "ok";
     const aimX = app.hand.visible ? app.hand.x * view.w : -9999;
     const aimY = app.hand.visible ? app.hand.y * view.h : -9999;
     let aimedIndex = -1;
 
-    if (canUsePhotos && app.hand.visible) {
+    if (canUsePhotos && canAim && app.hand.visible) {
       let bestScore = 1.15;
       for (const card of photoCards) {
         const padX = Math.max(32, card.baseW * 0.5 + 12);
@@ -1962,7 +2172,7 @@
 
     const ordered = [...photoCards].sort((a, b) => (a.focus - b.focus) || (a.y - b.y));
 
-    const smallFrame = clamp(view.treeH * 0.006, 3, 5);
+    const smallFrame = grid ? clamp(photoCards[0].baseW * .062, 1.6, 5) : clamp(view.treeH * 0.006, 3, 5);
     const focusFrame = clamp(view.treeH * 0.019, 9, 16);
     const snap = (value) => Math.round(value * view.dpr) / view.dpr;
     const safeMarginX = 24;
@@ -1973,19 +2183,22 @@
       const focusEase = card.focus * card.focus * (3 - 2 * card.focus);
       const targetW = Math.min(view.w * 0.62, 860);
       const targetH = Math.min(view.h * 0.62, 740);
-      const scaleToFocus = Math.min(targetW / Math.max(1, card.baseW), targetH / Math.max(1, card.baseH));
-      const contentW = Math.max(1, snap(card.baseW * lerp(1, scaleToFocus, focusEase)));
-      const contentH = Math.max(1, snap(card.baseH * lerp(1, scaleToFocus, focusEase)));
+      const maxH = grid ? Math.max(card.baseH, Math.min(view.h * .51, view.h - 164, 510)) : targetH;
+      const maxW = grid ? Math.min(view.w * .62, 590) : targetW;
+      const fullW = grid ? Math.min(maxW, maxH * card.aspect) : card.baseW * Math.min(targetW / card.baseW, targetH / card.baseH);
+      const fullH = grid ? fullW / card.aspect : fullW * card.baseH / card.baseW;
+      const contentW = Math.max(1, snap(lerp(card.baseW, fullW, focusEase)));
+      const contentH = Math.max(1, snap(lerp(card.baseH, fullH, focusEase)));
       const frame = Math.max(1, snap(lerp(smallFrame, focusFrame, focusEase)));
 
-      const targetOuterW = card.baseW * scaleToFocus + focusFrame * 2;
-      const targetOuterH = card.baseH * scaleToFocus + focusFrame * 2;
-      const safeFocusX = clamp(
+      const targetOuterW = fullW + focusFrame * 2;
+      const targetOuterH = fullH + focusFrame * 2;
+      const safeFocusX = grid ? view.w / 2 : clamp(
         card.x,
         safeMarginX + targetOuterW * 0.5,
         view.w - safeMarginX - targetOuterW * 0.5
       );
-      const safeFocusY = clamp(
+      const safeFocusY = grid ? view.h / 2 : clamp(
         card.y,
         safeMarginTop + targetOuterH * 0.5,
         view.h - safeMarginBottom - targetOuterH * 0.5
@@ -1998,7 +2211,8 @@
       drawPhotoCard(card, drawX, drawY, contentW, contentH, frame, rotation, alpha, focusEase);
     }
 
-    drawAimReticle(aimX, aimY, aimedIndex, targetIndex, presence, now);
+    gridPainted = still;
+    if (canAim && (!grid || targetIndex < 0)) drawAimReticle(aimX, aimY, aimedIndex, targetIndex, presence, now);
 
     photoCtx.globalAlpha = 1;
     photoCtx.globalCompositeOperation = "source-over";
@@ -2516,7 +2730,7 @@
     view.h = window.innerHeight;
     const rawDpr = window.devicePixelRatio || 1;
     let dpr = Math.min(rawDpr, 2);
-    const pixelBudget = 4200000;
+    const pixelBudget = 3000000;
     if (view.w * view.h * dpr * dpr > pixelBudget) dpr = Math.sqrt(pixelBudget / (view.w * view.h));
     view.dpr = Math.max(1, dpr);
 
@@ -2527,6 +2741,8 @@
       c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     }
 
+    gridPainted = false;
+    for (const card of photoCards) card.square = card.orb = null;
     updateMetrics();
     setupBackground();
     if (!treeHazeCanvas) buildTreeHaze();
@@ -2608,11 +2824,11 @@
     app.gustX += (gustTarget - app.gustX) * (1 - Math.exp(-dt * 3.4));
 
     const sphereRadiusBase = Math.min(view.w * 0.36, view.h * 0.34, 350);
-    const sphereTargetX = view.cx
-      + (app.hand.visible ? app.hand.nx * Math.min(view.w * 0.23, view.treeH * 0.44) : 0)
-      + app.gustX * 0.2;
+    const sphereTargetX = view.cx + (album.phase !== "off" ? 0 :
+      (app.hand.visible ? app.hand.nx * Math.min(view.w * 0.23, view.treeH * 0.44) : 0)
+      + app.gustX * 0.2);
     const sphereTargetY = view.cy
-      + (app.hand.visible ? app.hand.ny * view.h * 0.07 : 0);
+      + (album.phase === "off" && app.hand.visible ? app.hand.ny * view.h * 0.07 : 0);
     if (!app.sphere.ready) {
       app.sphere.x = sphereTargetX;
       app.sphere.y = sphereTargetY;
@@ -2631,6 +2847,7 @@
     let desired = 0;
     if (app.mode === "camera") desired = (app.gesture === "open" || app.gesture === "ok") ? 1 : 0;
     else if (app.mode === "demo") desired = (app.demo.down || app.demo.keyOpen || app.demo.debugOpen) ? 1 : 0;
+    if (album.phase !== "off") desired = album.phase === "charge" ? 1 : 0;
     app.openTarget = desired;
 
     const rate = desired > app.openness ? 3.85 : 4.7;
@@ -2701,6 +2918,7 @@
   }
 
   function drawHandField(now) {
+    if (album.phase !== "off") return;
     if (!app.hand.visible || app.openness < 0.025) return;
     const energy = app.openness;
     const hx = app.hand.x * view.w;
@@ -2783,7 +3001,7 @@
       ctx.drawImage(treeHazeCanvas, view.cx - hazeW / 2, hazeTop, hazeW, hazeH);
     }
 
-    const yawTarget = Math.sin(t * 0.16) * 0.13 + (app.hand.visible ? app.hand.nx * 0.36 * (1 - open) : 0);
+    const yawTarget = Math.sin(t * .16) * .13 + (app.hand.visible && album.phase === "off" ? app.hand.nx * .36 * (1 - open) : 0);
     app.treeYaw = app.treeYaw === undefined ? yawTarget : lerp(app.treeYaw, yawTarget, 1 - Math.exp(-dt * 3.5));
     if (Math.abs(app.treeYaw) < 0.0001) app.treeYaw = 0;
     const cosY = Math.cos(app.treeYaw);
@@ -2835,34 +3053,32 @@
       ctx.restore();
     }
 
-    let drawn = 0;
+    const treeEase = 1 - Math.exp(-16.5 * dt);
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      const treePoint = projectTreePoint(p, cosY, sinY);
-
-      const mixT = clamp((open - p.release * 0.72) / 0.38, 0, 1);
+      const mixT = clamp((open - p.release * .72) / .38, 0, 1);
       const mix = mixT * mixT * (3 - 2 * mixT);
-
-      const pSphereX = p.sphereX;
-      const pSphereY = p.sphereY;
-      const pSphereZ = p.sphereZ;
-      const rotatedX = pSphereX * cosSphereYaw + pSphereZ * sinSphereYaw;
-      const rotatedZ = pSphereZ * cosSphereYaw - pSphereX * sinSphereYaw;
-      const tiltedY = pSphereY * cosSphereTilt - rotatedZ * sinSphereTilt;
-      const tiltedZ = pSphereY * sinSphereTilt + rotatedZ * cosSphereTilt;
-      const perspective = 1 / Math.max(0.72, 1 - tiltedZ * 0.20);
-      const depth = clamp((tiltedZ + 1) * 0.5, 0, 1);
-      const breathing = 1 + Math.sin(t * 1.15 + p.spherePhase) * 0.012;
-      const sphereX = app.sphere.x + rotatedX * sphereRadius * perspective * breathing;
-      const sphereY = app.sphere.y + tiltedY * sphereRadius * perspective * breathing;
-
-      const targetX = treePoint.x + (sphereX - treePoint.x) * mix;
-      const targetY = treePoint.y + (sphereY - treePoint.y) * mix;
-
-      const response = (1 - mix) * 16.5 + mix * p.floatSpeed * SCATTER_MOTION_MULTIPLIER;
-      const ease = 1 - Math.exp(-response * dt);
-      p.x += (targetX - p.x) * ease;
-      p.y += (targetY - p.y) * ease;
+      let px = 0, py = 0, z = 0, depth = 0;
+      if (mix < 1) {
+        const rx = p.bx * cosY + p.bz * sinY;
+        z = p.bz * cosY - p.bx * sinY;
+        px = view.cx + rx * view.treeH * (1 + z * .4);
+        py = view.cy + (p.by + z * .016) * view.treeH;
+      }
+      let ease = treeEase;
+      if (mix > 0) {
+        const rx = p.sphereX * cosSphereYaw + p.sphereZ * sinSphereYaw;
+        const rz = p.sphereZ * cosSphereYaw - p.sphereX * sinSphereYaw;
+        const ty = p.sphereY * cosSphereTilt - rz * sinSphereTilt;
+        const tz = p.sphereY * sinSphereTilt + rz * cosSphereTilt;
+        depth = clamp((tz + 1) * .5, 0, 1);
+        const r = sphereRadius * (1 + Math.sin(t * 1.15 + p.spherePhase) * .012) / Math.max(.72, 1 - tz * .2);
+        px = lerp(px, app.sphere.x + rx * r, mix);
+        py = lerp(py, app.sphere.y + ty * r, mix);
+        ease = 1 - Math.exp(-lerp(16.5, p.floatSpeed * SCATTER_MOTION_MULTIPLIER, mix) * dt);
+      }
+      p.x += (px - p.x) * ease;
+      p.y += (py - p.y) * ease;
 
       let twinkle;
       if (p.kind === "light") twinkle = 0.64 + 0.36 * Math.sin(t * p.tw * 2.3 + p.phase);
@@ -2871,7 +3087,7 @@
       else twinkle = 0.82 + 0.18 * Math.sin(t * p.tw + p.phase);
 
       let alpha = p.alpha * twinkle * (0.35 + 0.65 * intro);
-      alpha *= lerp((0.65 + 0.35 * (treePoint.z + 0.4) / 0.8), 0.9, mix);
+      alpha *= lerp((0.65 + 0.35 * (z + 0.4) / 0.8), 0.9, mix);
       if (mix > 0.001) alpha *= lerp(1, 0.46 + 0.54 * depth, mix);
       if (p.kind === "light") alpha *= 1.02;
       if (p.kind === "dust") alpha *= 0.8;
@@ -2884,7 +3100,7 @@
       if (p.kind === "star") size *= 0.9 + 0.1 * Math.sin(t * p.tw * 1.8 + p.phase);
       if (mix > 0) size *= 1 + 0.15 * mix;
       if (mix > 0.001) size *= lerp(1, 0.78 + 0.42 * depth, mix);
-      size *= lerp(1, 0.91 + 0.18 * Math.sin(t * 0.7 + p.phase), mix * 0.3);
+      if (mix) size *= lerp(1, 0.91 + 0.18 * Math.sin(t * 0.7 + p.phase), mix * 0.3);
       if (size < 0.1) continue;
 
       ctx.globalAlpha = alpha;
@@ -2913,7 +3129,6 @@
         ctx.lineTo(p.x, p.y + size * 1.1);
         ctx.stroke();
       }
-      drawn++;
     }
 
     drawHandField(now);
@@ -2943,16 +3158,23 @@
       clearHandOverlay();
     }
 
+    updateAlbum(now);
     updateAppHandState(dt, now);
 
-    if (app.waveUntil > now) {
-      app.wavePulse = Math.max(0, app.wavePulse - dt * 2);
-    } else {
-      app.wavePulse += (0 - app.wavePulse) * (1 - Math.exp(-dt * 3));
+    if (!drawBackground.last || now - drawBackground.last > 48) {
+      drawBackground.last = now;
+      drawBackground(now);
     }
-
-    drawBackground(now);
-    drawTree(now);
+    if (album.phase === "burst") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0,0,0,.42)";
+      ctx.fillRect(0, 0, view.w, view.h);
+      ctx.globalCompositeOperation = "source-over";
+      drawBurst(now);
+    } else if (album.phase !== "grid") {
+      drawTree(now);
+    }
+    window.ChristmasWeather.frame(now);
     drawPhotoCloud(now, dt);
     syncUI(now);
     requestAnimationFrame(frame);
@@ -2987,6 +3209,10 @@
         camMeta = "校准中";
       } else if (!app.hasHand) {
         camMeta = "寻找手掌";
+      } else if (album.phase === "charge" || album.phase === "burst") {
+        camMeta = "双掌 · 粒子绽放";
+      } else if (albumVisible() && app.gesture !== "ok") {
+        camMeta = "九宫格 · 握拳收起";
       } else if (app.gesture === "peace") {
         camMeta = "比耶 · 打开来信";
       } else if (app.gesture === "ok") {
@@ -3004,11 +3230,10 @@
 
     if (cameraCard.classList.contains("failed")) camMeta = "未连接";
 
-    const uiKey = app.mode + "|" + camMeta;
-    if (uiKey !== lastUiKey) {
-      lastUiKey = uiKey;
-      if (camMetaText.textContent !== camMeta) camMetaText.textContent = camMeta;
-    }
+    const uiKey = app.mode + "|" + camMeta + "|" + album.phase;
+    if (uiKey === lastUiKey) return;
+    lastUiKey = uiKey;
+    if (camMetaText.textContent !== camMeta) camMetaText.textContent = camMeta;
 
     let btnLabel = "开启手势";
     let btnLoading = false;
@@ -3031,6 +3256,14 @@
     demoBtn.setAttribute("aria-pressed", app.mode === "demo" ? "true" : "false");
     const demoLabel = app.mode === "demo" ? "退出演示" : "演示";
     if (demoBtnLabel.textContent !== demoLabel) demoBtnLabel.textContent = demoLabel;
+    const inAlbum = album.phase !== "off";
+    const hideAlbumBtn = app.mode !== "demo" && !inAlbum;
+    if (albumBtn.hidden !== hideAlbumBtn) albumBtn.hidden = hideAlbumBtn;
+    if (albumBtn.getAttribute("aria-pressed") !== String(inAlbum)) {
+      albumBtn.setAttribute("aria-pressed", String(inAlbum));
+      albumBtn.classList.toggle("active", inAlbum);
+      albumLabel.textContent = inAlbum ? "收起" : "双掌";
+    }
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -3228,6 +3461,7 @@
   }
 
   function stopEverythingForStory() {
+    closeAlbum();
     if (app.mode === "camera" || app.mode === "loading") {
       app.camera.token++;
       releaseCameraMedia();
@@ -3404,6 +3638,55 @@
     [0, 17]
   ];
 
+  // 同时最多一帧在途，识别慢时跳过旧帧，不让视频积压。
+  function createHandWorker(options, wasmRoot) {
+    const worker = new Worker(new URL("./hand-worker.js", document.baseURI));
+    return new Promise((resolve, reject) => {
+      let timer, pending = null, ready = false;
+      function fail(reason) {
+        clearTimeout(timer);
+        worker.terminate();
+        if (!ready) reject(reason);
+        if (pending) {
+          pending.reject(reason);
+          pending = null;
+        }
+      }
+      worker.onerror = e => fail(new Error(e.message || "hand-worker"));
+      worker.onmessageerror = () => fail(new Error("worker-message"));
+      worker.onmessage = ({data}) => {
+        clearTimeout(timer);
+        if (data.error) return fail(new Error(data.error));
+        if (data.ready) {
+          ready = true;
+          resolve({
+            threaded: true,
+            async detectForVideo(video, timestamp) {
+              const frame = typeof VideoFrame === "function"
+                ? new VideoFrame(video) : await createImageBitmap(video);
+              return new Promise((done, cancel) => {
+                pending = { resolve: done, reject: cancel };
+                timer = setTimeout(() => fail(new Error("worker-timeout")), 5000);
+                try {
+                  worker.postMessage({frame, timestamp}, [frame]);
+                } catch (error) {
+                  frame.close();
+                  fail(error);
+                }
+              });
+            },
+            close() { fail(new Error("worker-closed")); }
+          });
+        } else if (pending) {
+          pending.resolve(data);
+          pending = null;
+        }
+      };
+      timer = setTimeout(() => fail(new Error("worker-init-timeout")), 12000);
+      worker.postMessage({init:true, wasmRoot, options});
+    });
+  }
+
   async function ensureHandsLibrary() {
     if (app.camera.hands) return app.camera.hands;
     if (app.camera.libPromise) return app.camera.libPromise;
@@ -3431,24 +3714,27 @@
       }
       if (!modelProbe.ok || !wasmProbe.ok) throw new Error("local-assets-missing");
 
-      const vision = await import(bundleUrl);
-      if (!vision || !vision.FilesetResolver || !vision.HandLandmarker) {
-        throw new Error("vision-bundle-invalid");
+      const options = {
+        baseOptions: {modelAssetPath: modelUrl, delegate: "CPU"},
+        runningMode: "VIDEO", numHands: 2,
+        minHandDetectionConfidence: .56, minHandPresenceConfidence: .52,
+        minTrackingConfidence: .5
+      };
+      if (!app.camera.useMainThread && window.Worker && window.OffscreenCanvas &&
+          (window.VideoFrame || window.createImageBitmap)) {
+        try {
+          app.camera.hands = await createHandWorker(options, wasmRoot);
+          app.camera.libBase = "local worker";
+          return app.camera.hands;
+        } catch (error) {
+          console.warn("切换到兼容模式", error);
+          app.camera.useMainThread = true;
+        }
       }
-
+      const vision = await import(bundleUrl);
+      if (!vision?.FilesetResolver || !vision.HandLandmarker) throw new Error("vision-bundle-invalid");
       const fileset = await vision.FilesetResolver.forVisionTasks(wasmRoot);
-      const landmarker = await vision.HandLandmarker.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: modelUrl,
-          delegate: "CPU"
-        },
-        runningMode: "VIDEO",
-        numHands: 1,
-        minHandDetectionConfidence: 0.56,
-        minHandPresenceConfidence: 0.52,
-        minTrackingConfidence: 0.5
-      });
-
+      const landmarker = await vision.HandLandmarker.createFromOptions(fileset, options);
       app.camera.hands = landmarker;
       app.camera.libBase = "local vendor";
       return landmarker;
@@ -3551,6 +3837,12 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraints });
       app.camera.stream = stream;
+      window.ChristmasWeather.setCameraActive(true);
+      for (const track of stream.getVideoTracks()) {
+        track.addEventListener("ended", () => {
+          if (app.camera.stream === stream) stopCamera();
+        }, { once: true });
+      }
       camVideo.srcObject = stream;
       try {
         await camVideo.play();
@@ -3570,7 +3862,9 @@
       if (stream) {
         for (const track of stream.getTracks()) track.stop();
       }
-      if (!app.camera.stream || app.camera.stream === stream) app.camera.stream = null;
+      if (app.camera.stream && app.camera.stream !== stream) throw err;
+      app.camera.stream = null;
+      window.ChristmasWeather.setCameraActive(false);
       camVideo.srcObject = null;
       throw err;
     }
@@ -3638,13 +3932,17 @@
   }
 
   function releaseCameraMedia() {
+    closeAlbum();
     app.camera.detecting = false;
     cancelAnimationFrame(app.camera.detectRaf);
+    if (app.camera.videoCallback != null) camVideo.cancelVideoFrameCallback?.(app.camera.videoCallback);
+    app.camera.videoCallback = null;
     app.camera.detectRaf = 0;
     if (app.camera.stream) {
       for (const track of app.camera.stream.getTracks()) track.stop();
       app.camera.stream = null;
     }
+    window.ChristmasWeather.setCameraActive(false);
     try { camVideo.pause(); } catch (e) {}
     camVideo.srcObject = null;
     cameraCard.classList.remove("visible");
@@ -3862,6 +4160,7 @@
 
   function stopDemo() {
     if (app.mode !== "demo") return;
+    closeAlbum();
     app.mode = "idle";
     app.demo.down = false;
     app.demo.keyOpen = false;
@@ -3874,44 +4173,64 @@
   }
 
   function startDetectionLoop() {
-    let lastTimestamp = 0;
-    const loop = () => {
-      if (!app.camera.detecting) return;
-      const landmarker = app.camera.hands;
-      if (landmarker && camVideo.readyState >= 2) {
-        const time = camVideo.currentTime;
-        if (time !== app.camera.lastVideoTime) {
-          app.camera.lastVideoTime = time;
-          app.camera.sendStarted++;
-          app.camera.lastSendAt = performance.now();
+    const cam = app.camera;
+    const token = cam.token;
+    const running = () => cam.detecting && token === cam.token && app.mode === "camera";
+    let lastSent = -Infinity;
+    function next() {
+      if (!running()) return;
+      if (camVideo.requestVideoFrameCallback) {
+        cam.videoCallback = camVideo.requestVideoFrameCallback(loop);
+      } else {
+        cam.detectRaf = requestAnimationFrame(loop);
+      }
+    }
+    async function loop(now, metadata) {
+      if (!running()) return;
+      const detector = cam.hands;
+      const time = metadata?.mediaTime ?? camVideo.currentTime;
+      const interval = detector?.threaded ? 30 : 60;
+      if (!detector || cam.busy || document.hidden || camVideo.readyState < 2 ||
+          time === cam.lastVideoTime || now - lastSent < interval) return next();
+      cam.lastVideoTime = time;
+      cam.busy = true;
+      lastSent = now;
+      cam.sendStarted++;
+      cam.lastSendAt = performance.now();
+      try {
+        const stamp = Math.max((cam.stamp || 0) + 1, Math.round(cam.lastSendAt));
+        cam.stamp = stamp;
+        const result = await detector.detectForVideo(camVideo, stamp);
+        if (!running()) return;
+        cam.sendFinished++;
+        onHandsResults(result);
+      } catch (error) {
+        if (!running()) return;
+        if (detector.threaded) {
+          detector.close();
+          cam.useMainThread = true;
+          cam.hands = null;
+          cam.libPromise = null;
           try {
-            
-            const timestamp = Math.max(lastTimestamp + 1, Math.round(performance.now()));
-            lastTimestamp = timestamp;
-            const results = landmarker.detectForVideo(camVideo, timestamp);
-            app.camera.sendFinished++;
-            onHandsResults(results);
-          } catch (err) {
-            console.warn("[EVERGREEN] detection error", err);
-            app.camera.lastError = String(err && (err.stack || err.message) || err);
-            app.camera.detecting = false;
-            if (app.mode === "camera") {
-              releaseCameraMedia();
-              app.mode = "idle";
-              lastUiKey = "";
-              syncUI(performance.now());
-              showToast("手势引擎运行异常 · 已切换到演示模式", 5200, true);
-              setTimeout(() => {
-                if (app.mode === "idle" && !story.open) startDemo();
-              }, 800);
-            }
+            await ensureHandsLibrary();
+            if (running()) next();
             return;
+          } catch (retryError) {
+            error = retryError;
           }
         }
+        if (!running()) return;
+        cam.lastError = String(error?.stack || error);
+        stopCamera();
+        showToast("手势引擎运行异常 · 已切换到演示模式", 5200, true);
+        if (!story.open) startDemo();
+        return;
+      } finally {
+        cam.busy = false;
       }
-      if (app.camera.detecting) app.camera.detectRaf = requestAnimationFrame(loop);
-    };
-    loop();
+      next();
+    }
+    next();
   }
 
   function analyseHand(lm) {
@@ -3985,14 +4304,14 @@
     return { gesture, count, avgRatio, tipToPalm, pinch, extensions, peace, vAngle, vTipGap };
   }
 
-  function updateGestureFromLandmarks(lm, now) {
-    const result = analyseHand(lm);
-    const candidate = result.gesture;
+  function updateGestureFromLandmarks(hands, now) {
+    const gestures = hands.map(hand => analyseHand(hand).gesture);
+    const candidate = gestures.length === 2 && gestures.every(g => g === "open") ? "double" : gestures[0];
     const cam = app.camera;
 
     if (candidate !== "peace") app.peaceSince = 0;
 
-    if (candidate === "open" || candidate === "fist" || candidate === "ok" || candidate === "peace") {
+    if (["open", "double", "fist", "ok", "peace"].includes(candidate)) {
       if (candidate === cam.candidate) {
         cam.candidateFrames++;
       } else {
@@ -4003,11 +4322,15 @@
       if (
         app.gesture !== candidate &&
         cam.candidateFrames >= 3 &&
-        now - cam.candidateSince > 55
+        now - cam.candidateSince > (candidate === "double" ? 140 : 55)
       ) {
         app.gesture = candidate;
         app.lastGestureAt = now;
-        if (candidate === "open") {
+        if (candidate === "double") {
+          startAlbum(now);
+        } else if (candidate === "fist") {
+          closeAlbum();
+        } else if (candidate === "open") {
           app.waveUntil = now + 150;
         } else if (candidate === "peace") {
           app.peaceSince = now;
@@ -4030,7 +4353,7 @@
     app.camera.hasResults = true;
     app.camera.lastResultAt = performance.now();
     const now = performance.now();
-    const hands = results && results.landmarks;
+    const hands = (results?.landmarks || []).filter(hand => hand?.length >= 21).slice(0, 2);
     const lm = hands && hands.length ? hands[0] : null;
 
     if (lm && lm.length >= 21) {
@@ -4039,10 +4362,13 @@
       app.hasHand = true;
       app.camera.rawX = clamp(1 - (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5, 0, 1);
       app.camera.rawY = clamp((lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5, 0, 1);
-      updateGestureFromLandmarks(lm, now);
-      drawHandOverlay(lm);
+      updateGestureFromLandmarks(hands, now);
+      drawHandOverlay(hands);
     } else {
       app.camera.latestLandmarks = null;
+      app.camera.candidate = "none";
+      app.camera.candidateFrames = 0;
+      app.peaceSince = 0;
       if (now - app.lastSeen > 300) {
         app.hasHand = false;
         app.gesture = "none";
@@ -4059,7 +4385,7 @@
     c.clearRect(0, 0, camOverlay.width, camOverlay.height);
   }
 
-  function drawHandOverlay(lm) {
+  function drawHandOverlay(hands) {
     if (!camOverlay.width || !camOverlay.height) updateCameraPreviewSize();
     const rect = camOverlay.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -4078,6 +4404,10 @@
     const dh = vh * videoScale;
     const ox = (cw - dw) / 2;
     const oy = (ch - dh) / 2;
+    for (const lm of hands) drawHandSkeleton(c, lm, ox, oy, dw, dh);
+  }
+
+  function drawHandSkeleton(c, lm, ox, oy, dw, dh) {
     const points = lm.map((p) => ({
       x: ox + (1 - p.x) * dw,
       y: oy + p.y * dh
@@ -4165,6 +4495,17 @@
     });
   }
 
+  function toggleAlbum() {
+    if (album.phase !== "off") closeAlbum();
+    else if (app.mode === "demo") startAlbum(performance.now());
+  }
+  albumBtn.addEventListener("click", toggleAlbum);
+  window.addEventListener("keydown", event => {
+    if (story.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.code === "KeyB" && app.mode === "demo") toggleAlbum();
+    if (event.key === "Escape" && album.phase !== "off") closeAlbum();
+  });
+
   demoBtn.addEventListener("click", () => {
     if (app.mode === "loading") return;
     if (app.mode === "demo") stopDemo();
@@ -4191,7 +4532,7 @@
   }, { passive: true });
 
   function isUiTarget(target) {
-    return !!(target && target.closest && target.closest(".topbar, .camera-card, .toast"));
+    return !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather");
   }
 
   window.addEventListener("pointerdown", (event) => {
@@ -4289,6 +4630,7 @@
     state() {
       return {
         mode: app.mode,
+        album: album.phase,
         openness: Number(app.openness.toFixed(3)),
         gesture: app.gesture,
         handVisible: app.hand.visible,
@@ -4305,7 +4647,7 @@
         photoFocusIndex: app.photoFocusIndex,
         photoAimIndex: app.photoAimIndex,
         photoDebugFocus: app.photoDebugFocus,
-        photos: photoCards.map((card) => ({ loaded: card.loaded, focus: Number(card.focus.toFixed(2)) })),
+        photos: photoCards.map(card => ({ loaded: card.loaded, focus: Number(card.focus.toFixed(2)), x: card.x, y: card.y, w: card.baseW, h: card.baseH })),
         storyOpen: story.open,
         storyPage: story.page,
         library: app.camera.libBase,
@@ -4365,6 +4707,8 @@
   // ─────────────────────────────────────────────────────────────
   
   // ─────────────────────────────────────────────────────────────
+  window.ChristmasWeather.mount();
+  cameraBtn.title = "单掌成球，双掌张开看九宫格，握拳收起";
   initSprites();
   initPhotoCards();
   resize();
