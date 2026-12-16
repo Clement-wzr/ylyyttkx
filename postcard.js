@@ -10,20 +10,47 @@
   #postcard a{display:block;background:#ffe2ab;color:#3b2608;font-size:14px}
   #postcard small{font-size:11px;color:#ccdcf0;margin:8px 0 0;display:block}
   #postcard .pcNav{display:flex;align-items:center;justify-content:space-between}
+  #postcard .pcActions{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px}
+  #postcard #pcSignArea{margin:8px 0;position:relative;background:#16324b;border-radius:10px;border:1px dashed #deb970aa;overflow:hidden}
+  #postcard #pcPen{display:block;position:static;width:100%;height:auto;aspect-ratio:3/1;pointer-events:auto;touch-action:none;cursor:crosshair}
+  #postcard [hidden]{display:none!important}
+  #postcard:has(#pcSignArea:not([hidden])) #pcPicture{height:min(34vh,68vw)}
+  #postcard button{font-size:13px;min-height:38px}
   </style><div class="pcTop"><span>冬日明信片</span><button id="pcClose" aria-label="关闭">×</button></div>
   <img alt="明信片预览" id="pcPicture"><div class="pcNav"><button aria-label="上一张" id="pcPrev">‹</button><span id="pcNumber"></span><button aria-label="下一张" id="pcNext">›</button></div>
-  <select id="pcWish" aria-label="选择祝福"></select><a id="pcDownload" download="圣诞明信片.png">保存明信片</a><small>也可长按上方图片保存</small>`;
+  <select id="pcWish" aria-label="选择祝福"></select><div class="pcActions"><button id="pcSign">手写签名</button><button id="pcErase" hidden>清空</button><button id="pcShare" hidden>分享</button></div><div id="pcSignArea" hidden><canvas id="pcPen" width="900" height="300"></canvas></div><a id="pcDownload" download="圣诞明信片.png">保存明信片</a><small>也可长按上方图片保存</small>`;
   document.body.append(d);
   const get=id=>d.querySelector("#"+id), sel=get("pcWish"), pic=get("pcPicture"),save=get("pcDownload");
   const sheet=document.createElement("canvas");sheet.width=1080;sheet.height=1440;
   const c=sheet.getContext("2d");
   let index=0,callback,seq=0;
+  const pad=get("pcPen"), pen=pad.getContext("2d"), area=get("pcSignArea");
+  const share=get("pcShare");
+  let drawn=false,held=null,blob=null,box=null;
+  function mark(e) {
+    const x=(e.clientX-box.left)/box.width*pad.width,y=(e.clientY-box.top)/box.height*pad.height;
+    pen.strokeStyle="#ffe09d";pen.lineCap=pen.lineJoin="round";pen.lineWidth=7;
+    if(e.type==="pointerdown"){pen.beginPath();pen.moveTo(x-.1,y)}
+    pen.lineTo(x,y);pen.stroke();pen.beginPath();pen.moveTo(x,y);
+    drawn=true;
+  }
+  pad.onpointerdown=e=>{if(held!==null)return;held=e.pointerId;pad.setPointerCapture(held);box=pad.getBoundingClientRect();mark(e)};
+  pad.onpointermove=e=>{if(e.pointerId===held)mark(e)};
+  pad.onpointercancel=pad.onpointerup=e=>{if(e.pointerId===held){held=null;refresh()}};
+  get('pcSign').onclick=()=>{area.hidden=!area.hidden;get("pcErase").hidden=area.hidden;get("pcSign").textContent=area.hidden?"手写签名":"完成签名";if(!area.hidden)area.scrollIntoView({block:'nearest'})};
+  get("pcErase").onclick=()=>{drawn=false;pen.clearRect(0,0,900,300);refresh()};
+  share.onclick=async()=>{
+    if(!blob)return;
+    try{await navigator.share({files:[new File([blob],"圣诞明信片.png",{type:"image/png"})]})}
+    catch(e){if(e.name!=="AbortError")d.querySelector("small").textContent="请先保存图片，再从相册分享"}
+  };
   function label(text,x,y,font,color){
     c.font=font;c.textBaseline="middle";c.textAlign="center";c.fillStyle=color;c.fillText(text,x,y,925);
   }
   async function refresh(){
     const ticket=++seq, img=new Image();
     get("pcNumber").textContent="照片 "+(index+1)+" / 9";
+    blob=null;share.hidden=true;
     save.removeAttribute("href");save.textContent="正在准备…";
     img.src=WINTER.photos[index];
     try{
@@ -47,13 +74,39 @@
       const when=new Date();
       const date=[when.getFullYear(),when.getMonth()+1,when.getDate()].map(k=>String(k).padStart(2,"0")).join("  ·  ");
       label("✦     "+date+"     ✦",540,1340,"30px Georgia,serif","#e9cb96");
-      pic.src=sheet.toDataURL("image/png");save.href=pic.src;save.textContent="保存明信片";
+      if(drawn){
+        c.save();c.shadowColor="#031432";c.shadowBlur=8;
+        c.drawImage(pad,645,949,342,114);c.restore();
+      }
+      const png=await new Promise(resolve=>sheet.toBlob(resolve,"image/png"));
+      if(!png||ticket!==seq||!d.open)return;
+      if(pic.src.startsWith('blob:'))URL.revokeObjectURL(pic.src);
+      pic.src=URL.createObjectURL(png);blob=png;save.href=pic.src;save.textContent="保存明信片";
+      share.hidden=!(navigator.share&&navigator.canShare?.({files:[new File([png],"圣诞明信片.png",{type:"image/png"})]}));
     }catch{save.textContent="无法读取照片，请检查照片文件"}
   }
   function change(delta){index=(index+delta+9)%9;refresh()}
   get("pcPrev").onclick=()=>change(-1);get("pcNext").onclick=()=>change(1);
-  get("pcClose").onclick=()=>d.close();sel.onchange=refresh;
-  d.onclose=()=>{++seq;pic.removeAttribute("src");save.removeAttribute("href");const done=callback;callback=null;done?.()};
+  get("pcClose").onclick=()=>d.close();
+  get("pcClose").addEventListener("touchend",e=>{if(e.cancelable){e.preventDefault();d.close()}},{passive:false});sel.onchange=refresh;
+  d.onclose=()=>{++seq;if(pic.src.startsWith("blob:"))URL.revokeObjectURL(pic.src);blob=null;pic.removeAttribute("src");save.removeAttribute("href");const done=callback;callback=null;done?.()};
   for(const event of ["pointerdown","pointerup","click","keydown","keyup"])d.addEventListener(event,e=>e.stopPropagation());
-  window.WinterPostcard={open(i,done){index=i;callback=done;sel.replaceChildren(...WINTER.notes.map((t,j)=>new Option(t.replace(/\n/g," "),j)));sel.value=i;d.showModal();refresh()}};
+  window.WinterPostcard={open(i,done){index=i;callback=done;area.hidden=true;get("pcErase").hidden=true;get("pcSign").textContent="手写签名";
+    if(window.snowSignature?.length){
+      pen.clearRect(0,0,900,300);
+      const pts=window.snowSignature;
+      let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+      for(const p of pts){l=Math.min(p.x,l);r=Math.max(p.x,r);t=Math.min(p.y,t);b=Math.max(p.y,b)}
+      const k=Math.min(845/Math.max(1,r-l),262/Math.max(1,b-t));
+      pen.beginPath();pen.strokeStyle="#ffe09d";pen.lineWidth=7;pen.lineCap=pen.lineJoin="round";
+      for(const p of pts){
+        const x=450+(p.x-(l+r)/2)*k,y=150+(p.y-(t+b)/2)*k;
+        if(p.start)pen.moveTo(x-.1,y);pen.lineTo(x,y)
+      }
+      pen.stroke();drawn=true;window.snowSignature=null;
+    }sel.replaceChildren(...WINTER.notes.map((t,j)=>new Option(t.replace(/\n/g," "),j)));sel.value=i;d.showModal();refresh()}};
 })();
+
+
+
+

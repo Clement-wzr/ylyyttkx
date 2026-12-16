@@ -2,6 +2,7 @@
   'use strict';
   let active = false;
   let paused = false;
+  let lean=0, gustSpeed=0, driftOffset=0;
   const blocked = () => active || paused;
   let heavy = false;
   let ui = null;
@@ -451,6 +452,8 @@
       const dt = (last ? Math.min(.08, Math.max(0, (now - last) / 1000)) : 0) * (motion.matches ? .34 : 1);
       last = now;
       t += dt;
+      gustSpeed *= Math.exp(-dt*1.5);
+      driftOffset += (Math.max(-1,Math.min(1,lean+gustSpeed))-driftOffset)*(1-Math.exp(-8*dt));
       const next = heavy ? Math.min(1, intensity + dt * 1.65) : Math.max(0, intensity - dt * 2.7);
       for (const p of layers) {
         if (p.storm) {
@@ -464,7 +467,7 @@
         p.offset = (p.offset + speed * dt) % p.period;
         const gust = Math.sin(t * (p.near ? .53 : .38) + (p.storm ? .8 : 0));
         const drift = Math.sin(t * (p.storm ? 1.13 : .87) + p.period);
-        const x = p.margin * (-1 + (.34 + next * .37) * gust + .18 * drift);
+        const x = p.margin * (-1 + (.25 + next * .08) * gust + .09 * drift + .55 * driftOffset);
         p.canvas.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (p.offset - p.period).toFixed(2) + 'px,0)';
       }
       intensity = next;
@@ -529,5 +532,7 @@
     setCameraActive(active);
   }
 
-  window.ChristmasWeather = {mount, setCameraActive, setPaused, setHeavy, frame};
+  window.ChristmasWeather = {mount, setCameraActive, setPaused, setHeavy, frame, gust(v){gustSpeed=Math.max(-2,Math.min(2,v))}, tilt(v){lean=v}};
 })();
+
+

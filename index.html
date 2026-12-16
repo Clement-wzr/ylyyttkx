@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#030817" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307142b'/%3E%3Cpath d='M16 5.5c.7 6.7 2.3 8.3 9 9-6.7.7-8.3 2.3-9 9-.7-6.7-2.3-8.3-9-9 6.7-.7 8.3-2.3 9-9Z' fill='%238ec4ff'/%3E%3C/svg%3E" />
-<title>圣诞树 · 手势粒子</title>
+<title>圣诞树 · 星光许愿</title>
 <meta name="description" content="握拳聚成圣诞树，单掌张开化为光球，双掌张开让粒子绽放，九张照片在大雪中排成九宫格。点开雪中的福袋，收下圣诞祝福。" />
 
 <style>
@@ -1264,6 +1264,56 @@ body.inkMode .topbar,body.finaleMode .topbar,body.inkMode .camera-card,body.fina
 }
 
 body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-height:450px){#readHint{display:none}}
+#playDock,#penTools{position:fixed;bottom:max(14px,calc(env(safe-area-inset-bottom) + 12px));left:50%;transform:translateX(-50%);z-index:25;display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap;pointer-events:none}
+#playDock[hidden],#penTools[hidden],#starTouch[hidden],#frost[hidden],#easyHint[hidden],#snowMenu[hidden]{display:none!important}
+#playDock button,#penTools button,#wishBox button,#snowMenu button{background:#081b32ef;border:1px solid #a3d6ff59;color:#e0efff;font:500 13px var(--sans);border-radius:22px;letter-spacing:.06em;height:43px;padding:0 16px;cursor:pointer;pointer-events:auto;box-shadow:0 6px 14px #01061255}
+#playDock button:active,#playDock button[aria-pressed=true],#snowMenu button[aria-pressed=true]{background:#255b8c;color:white}
+#playDock nav,#penTools nav{display:flex;gap:8px}
+#playDock small,#penTools small,#easyHint{color:#d9eafa;font:12px var(--sans);letter-spacing:.07em;text-shadow:0 1px 6px #020715}
+#playDock #makeWish,#penTools #inkCard,#wishBox #sendWish{color:#ffe3a7;border-color:#ffd38b87}
+#penTools{z-index:38}
+#starTouch{position:fixed;z-index:19;transform:translate(-50%,-50%);padding:0;border:0;outline-offset:6px;border-radius:50%;background:transparent;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
+#starTouch:active{box-shadow:0 0 20px #ffe7a597}
+#wishBox{position:fixed;inset:0;margin:auto;width:min(360px,92vw);background:linear-gradient(145deg,#142d4b,#071529);color:#f6e3b7;border-radius:20px;border:1px solid #fbe0ac73;padding:24px;text-align:center;font:15px var(--sans);touch-action:pan-y}
+#wishBox::backdrop{background:#010814ac}
+#wishBox h2{margin:0 0 13px;font:500 20px var(--sans);letter-spacing:.18em}
+#wishBox p{font:13px/1.7 var(--sans);color:#c4daef}
+#wishBox input{width:100%;background:#05132b;color:white;border:1px solid #96c7ff70;border-radius:8px;padding:13px;font:16px var(--sans);margin:0 0 18px;user-select:text;-webkit-user-select:text;touch-action:auto}
+#wishBox input::placeholder{color:#9eb1c9}
+#wishBox form{margin:0}
+#wishBox button+button{margin-left:12px}
+#frost{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;touch-action:none;cursor:crosshair;border-radius:6px;z-index:1}
+#readerProgress{font-size:12px;max-width:96vw}
+#readerFlip .face{overflow:hidden}
+#readerFlip .face img{width:100%;height:100%}
+#readerFlip.reversed #frost{pointer-events:none}
+#readerFlip{touch-action:none}
+#winterReader:not([hidden])~#playDock,body.story-open #playDock,body.story-open #starTouch,body.story-open #snowMenu{display:none}
+#snowMenu{position:fixed;z-index:24;top:68px;right:20px}
+#snowMenu button{min-height:40px;font-size:11px;height:auto;padding:0 14px}
+#camMetaText{font-size:10px}
+@media(max-width:750px){#snowMenu{right:12px;top:62px}#playDock button,#penTools button{font-size:12px;padding:0 13px}#playDock nav{gap:7px}}
+@media(max-width:350px){#playDock button,#penTools button{padding:0 10px}#readerProgress{font-size:11px}}
+@media(max-height:560px){#playDock,#penTools{bottom:7px;gap:5px}#playDock button,#penTools button{height:35px}#playDock small{display:none}#starTouch{z-index:18}}
+@media(max-height:420px){#playDock{left:auto;right:10px;transform:none;bottom:14px}#playDock nav{flex-direction:column}#snowMenu{top:53px}#snowMenu button{min-height:32px}}
+@media(max-width:760px){.camera-card.visible.failed{width:min(224px,64vw);top:60px}.camera-card.visible:not(.failed){transition:opacity .12s;transform:none}.camera-card.visible:not(.failed) .camera-meta{padding:6px 3px;justify-content:center}}
+body.sphereHold #photoCanvas{cursor:pointer}
+body.wishing .topbar,body.wishing #playDock,body.wishing .camera-card{visibility:hidden}
+#penTools small{padding:5px 10px;background:#04142dbc;border-radius:14px}
+
+#penTools #inkExit{position:static;transform:none;left:auto;bottom:auto}
+#penTools nav{display:flex;align-items:center;justify-content:center}
+#penTools small{font-size:11px}
+#readerFlip .face,#readerFlip .verso,#readerFlip .written,#readerFlip .crest,#readerFlip .foot{pointer-events:none}
+#readerFlip #frost:not([hidden]){pointer-events:auto}
+#pcPen{overscroll-behavior:contain}
+#postcard button,#winterReader button,#penTools button{touch-action:manipulation}
+#readerFlip{touch-action:none!important}
+#playDock button[hidden]{display:none}
+#camMetaText{white-space:nowrap}
+body:has(#winterReader:not([hidden])) .topbar{visibility:hidden}
+#starTouch:focus-visible{outline:1px solid #ffe2a4}
+
 </style>
 </head>
 <body>
@@ -1413,13 +1463,33 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     <button id="penButton" type="button">✧　雪中写字</button>
     <button id="winterCard" type="button">制作明信片</button>
   </div>
-  <button id="inkExit" hidden type="button">写好了　✓</button>
+  <div id="playDock">
+    <small id="easyHint">双击树看照片　·　长按星星许愿</small>
+    <nav>
+      <button type="button" id="makeWish">✦ 许愿</button>
+      <button type="button" id="playCatch">接福袋</button>
+      <button type="button" id="windBtn" aria-pressed="false">倾斜吹雪</button>
+    </nav>
+  </div>
+  <button id="starTouch" type="button" aria-label="长按树顶星星许愿" hidden></button>
+  <div id="snowMenu" hidden><button type="button" id="windGrid" aria-pressed="false">倾斜吹雪</button></div>
+  <dialog id="wishBox" aria-label="星光许愿"><form id="wishForm">
+    <h2>✦　星光许愿　✦</h2>
+    <p>写下心愿，送给今夜的星星</p>
+    <input id="wishInput" type="text" maxlength="16" placeholder="愿你每天都开心" autocomplete="off" enterkeyhint="done" />
+    <div><button id="cancelWish" type="button">返回</button><button id="sendWish" type="submit">点亮心愿</button></div>
+  </form></dialog>
+  <div id="penTools" hidden><small>笔迹会化成雪，签名可以留在明信片上</small>
+    <nav><button type="button" id="inkClear">重写</button><button id="inkCard" type="button">签在明信片上</button><button type="button" id="inkExit">写好了</button></nav>
+  </div>
+  <script src="./catch-snow.js?v=22e56b54a"></script>
+
   <div id="winterReader" role="dialog" aria-modal="true" aria-label="照片里的悄悄话" hidden>
     <button type="button" class="backGrid" id="gridReturn">返回九宫格　×</button>
     <div id="readerCount"></div>
     <button id="readerFlip" type="button" aria-label="翻面">
       <span class="readerLeaf">
-        <span class="face"><img alt="照片" id="readerImage" draggable="false"></span>
+        <span class="face"><img alt="照片" id="readerImage" draggable="false"><canvas id="frost" hidden></canvas></span>
         <span class="verso">
           <span class="crest">Merry Christmas</span>
           <span class="written" id="readerText"></span>
@@ -1434,10 +1504,10 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       <button class="nav" id="readNext" type="button" aria-label="下一张">›</button>
     </div>
   </div>
-  <script src="./notes.js"></script>
-  <script src="./snowpen.js"></script>
-  <script src="./postcard.js"></script>
-  <script src="./festive-weather.js"></script>
+  <script src="./notes.js?v=0bbc51f4e"></script>
+  <script src="./snowpen.js?v=2a80822dc"></script>
+  <script src="./postcard.js?v=ab0a7dd3e"></script>
+  <script src="./festive-weather.js?v=ea88af114"></script>
 
 <script>
 (() => {
@@ -1648,6 +1718,182 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     tiles.appendChild(b);
     return b;
   });
+  const dock=$("playDock"),starHit=$("starTouch"),wishBox=$("wishBox");
+  let dockKey="",windOn=false,tiltReceived=false,tiltTimer,downPoint=null,starPressed=false,starTimer,skipFlip=false;
+  let wishHold=0,wishEnergy=0,wasOrb=false,firstTouch=null;
+  const frost=$("frost"),ice=frost.getContext("2d"),seenIce=new Set();
+  const fingerOrb=()=>mobileView && app.mode==="demo" && album.phase==="off" && app.demo.pinned;
+  const showingOrb=()=>!albumVisible() && album.phase==="off" && (wasOrb || fingerOrb());
+  function dockUI(){
+    const orb=fingerOrb(),key=[app.mode,layerMode,album.phase,story.open,orb,view.w,view.h,app.openness<.12,!!app.camera.stream].join("/");
+    if(dockKey===key)return;
+    dockKey=key;
+    const free=!story.open&&!layerMode&&app.mode!=="loading";
+    const home=album.phase==="off"&&free;
+    dock.hidden=!home;
+    $("makeWish").hidden=orb;
+    $("easyHint").textContent=orb?"点照片放大　·　拖动光球　·　双击空白展开":app.mode==="camera"?"单掌成球　·　双掌展开　·　握拳收起":"双击树看照片　·　长按星星许愿";
+    $("snowMenu").hidden=!free||album.phase!=="grid";
+    document.body.classList.toggle("sphereHold",!!orb);
+    starHit.hidden=!home||orb||app.openness>.12||!starMetrics;
+    if(!starHit.hidden){
+      starHit.style.left=view.cx+"px";starHit.style.top=(view.cy+starMetrics.y*view.treeH)+"px";
+      starHit.style.width=starHit.style.height=Math.max(58,starMetrics.outer*view.treeH*2.5)+"px";
+    }
+  }
+  function tilt(e){
+    if(!windOn||typeof e.gamma!=="number")return;
+    const angle=screen.orientation?.angle??window.orientation??0;
+    const v=angle===90?e.beta:angle===270||angle===-90?-e.beta:angle===180?-e.gamma:e.gamma;
+    if(!Number.isFinite(v))return;
+    tiltReceived=true;
+    ChristmasWeather.tilt(clamp(v/31,-1,1));
+  }
+  function windState(value){
+    windOn=value;
+    if(!value){clearTimeout(tiltTimer);window.removeEventListener("deviceorientation",tilt);ChristmasWeather.tilt(0)}
+    for(const b of [$("windBtn"),$("windGrid")]){
+      b.textContent=value?"关闭倾斜":"倾斜吹雪";b.setAttribute('aria-pressed',String(value));
+    }
+  }
+  async function toggleWind(){
+    if(windOn)return windState(false);
+    try{
+      const orientation=window.DeviceOrientationEvent;
+      if(!orientation)throw Error();
+      if(typeof orientation.requestPermission==="function" && await orientation.requestPermission()!=="granted")throw Error();
+      tiltReceived=false;windState(true);window.addEventListener("deviceorientation",tilt,{passive:true});
+      showToast("左右倾斜手机，让雪随风飘动",1800);
+      tiltTimer=setTimeout(()=>{if(!tiltReceived&&windOn){windState(false);showToast("没有收到倾斜信号，横划空白处也能吹雪",3500)}},2800);
+    }catch{windState(false);showToast("可在画面空白处左右滑动吹雪",3400)}
+  }
+  $("windBtn").onclick=$("windGrid").onclick=toggleWind;
+  window.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||isUiTarget(e.target)||story.open||layerMode)return;
+    downPoint={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};
+  },{passive:true});
+  window.addEventListener("pointermove",e=>{
+    if(!downPoint||e.pointerId!==downPoint.id||layerMode||story.open)return;
+    const shift=e.clientX-downPoint.x;
+    if(Math.abs(shift)>15 && Math.abs(shift)>Math.abs(e.clientY-downPoint.y))ChristmasWeather.gust(shift/54);
+  },{passive:true});
+  window.addEventListener("pointercancel",()=>{downPoint=null;firstTouch=null});
+  function tapOrb(e){
+    const from=downPoint;downPoint=null;
+    if(!from||from.id!==e.pointerId||performance.now()-from.t>500||Math.hypot(e.clientX-from.x,e.clientY-from.y)>13)return true;
+    if(!fingerOrb()||app.openness<.77)return false;
+    let best=-1,d=Infinity;
+    for(const card of photoCards){
+      const r=Math.hypot(card.x-e.clientX,card.y-e.clientY);
+      if(r<Math.max(24,card.baseH*.61+5)&&r<d){best=card.index;d=r}
+    }
+    if(best<0)return false;
+    lastTap=null;app.demo.down=false;wasOrb=true;
+    // 移动浏览器会在 pointerup 之后合成一次 click，延至下一个绘制帧显示照片。
+    requestAnimationFrame(()=>{if(fingerOrb()&&!layerMode)readPhoto(best)});
+    return true;
+  }
+  function openWish(){
+    if(layerMode||story.open||app.mode==="loading"||wishBox.open)return;
+    setLayer("wish");wishBox.showModal();
+    $("wishInput").focus({preventScroll:true});
+  }
+  function releaseStar(){
+    clearTimeout(starTimer);starPressed=false;wishHold=0;
+  }
+  $("makeWish").onclick=openWish;
+  starHit.addEventListener('contextmenu',e=>e.preventDefault());
+  starHit.onpointerdown=e=>{
+    if(!e.isPrimary)return;
+    starHit.setPointerCapture(e.pointerId);
+    wishHold=performance.now();starPressed=true;
+    starTimer=setTimeout(()=>{if(starPressed)showToast("松开星星，写下心愿",1200)},630);
+  };
+  starHit.onpointerup=e=>{
+    const launch=starPressed&&performance.now()-wishHold>=500;
+    releaseStar();
+    if(launch)openWish();else showToast("长按星星，等树灯亮起后松开",2100);
+  };
+  starHit.onpointercancel=releaseStar;
+  starHit.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+  starHit.onclick=e=>{if(e.detail===0)openWish()};
+  $("cancelWish").onclick=()=>wishBox.close();
+  wishBox.addEventListener("close",()=>{if(layerMode==="wish")setLayer("")});
+  $("wishForm").onsubmit=e=>{
+    e.preventDefault();
+    const phrase=$("wishInput").value.trim()||"愿你每天都开心";
+    setLayer("starlight");wishBox.close();
+    document.body.classList.add("wishing");
+    SnowPen.wish(phrase,()=>{document.body.classList.remove("wishing");setLayer("")});
+  };
+  $("playCatch").onclick=()=>{
+    if(layerMode||story.open||app.mode==="loading")return;
+    setLayer("game");CatchSnow.open(()=>setLayer(""));
+  };
+  $("inkClear").onclick=()=>SnowPen.write();
+  $("inkCard").onclick=()=>{
+    if(!window.snowSignature?.length){showToast("先写下名字或画个爱心",1800);return}
+    SnowPen.stop();setLayer("");offerCard();
+  };
+  const iceCells=new Set();
+  let iceDown=null,icePoint=null,iceTimer;
+  function melt(){
+    clearTimeout(iceTimer);
+    if(frost.hidden)return;
+    seenIce.add(selected);iceDown=null;icePoint=null;
+    frost.style.opacity="0";frost.style.pointerEvents="none";
+    progressText.textContent="轻点翻面　·　左右滑动换照片";
+    iceTimer=setTimeout(()=>{frost.hidden=true},320);
+  }
+  function frostPhoto(enabled){
+    clearTimeout(iceTimer);iceDown=null;icePoint=null;iceCells.clear();skipFlip=false;
+    frost.hidden=!enabled||seenIce.has(selected);
+    if(frost.hidden)return;
+    frost.width=320;frost.height=400;frost.style.opacity="1";frost.style.pointerEvents="auto";
+    frost.style.transition="opacity .32s ease";
+    const haze=ice.createRadialGradient(156,172,0,160,200,270);
+    haze.addColorStop(0,"#dbeefaad");haze.addColorStop(.7,"#ecf7ffe1");haze.addColorStop(1,"#f8fffffd");
+    ice.fillStyle=haze;ice.fillRect(0,0,320,400);
+    for(let i=0;i<750;i++){
+      ice.fillStyle=i%4?"#ffffff8c":"#97bee665";
+      const x=Math.random()*320,y=Math.random()*400;
+      if(i%39===0){ice.font=(13+Math.random()*17)+"px serif";ice.fillText("❄",x,y)}
+      else{ice.beginPath();ice.arc(x,y,.5+Math.random()*1.65,0,TAU);ice.fill()}
+    }
+    ice.globalCompositeOperation="destination-out";ice.lineWidth=78;ice.lineCap="round";ice.strokeStyle="#000";
+    progressText.textContent="擦去薄霜看照片　·　轻点可跳过";
+  }
+  function sweep(e){
+    const q=iceDown.rect;
+    const x=(e.clientX-q.left)*320/q.width,y=(e.clientY-q.top)*400/q.height;
+    const from=icePoint||{x:x-.2,y};
+    ice.beginPath();ice.moveTo(from.x,from.y);ice.lineTo(x,y);ice.stroke();
+    const n=Math.max(1,Math.ceil(Math.hypot(x-from.x,y-from.y)/15));
+    for(let j=1;j<=n;j++){
+      const u=from.x+(x-from.x)*j/n,v=from.y+(y-from.y)*j/n;
+      for(let a=Math.max(0,Math.floor((u-40)/10));a<Math.min(32,(u+40)/10);a++)
+        for(let b=Math.max(0,Math.floor((v-40)/10));b<Math.min(40,(v+40)/10);b++)
+          if((10*a+5-u)**2+(10*b+5-v)**2<1500)iceCells.add(a+32*b);
+    }
+    icePoint={x,y};
+    if(iceCells.size>=603){skipFlip=true;melt()}
+  }
+  frost.onpointerdown=e=>{
+    e.stopPropagation();if(!e.isPrimary)return;
+    frost.setPointerCapture(e.pointerId);icePoint=null;skipFlip=true;
+    iceDown={x:e.clientX,y:e.clientY,id:e.pointerId,rect:frost.getBoundingClientRect()};
+    sweep(e);
+  };
+  frost.onpointermove=e=>{if(iceDown?.id===e.pointerId)sweep(e)};
+  frost.onpointerup=e=>{e.stopPropagation();if(iceDown&&Math.hypot(e.clientX-iceDown.x,e.clientY-iceDown.y)<11)melt();icePoint=null;iceDown=null};
+  frost.onpointercancel=()=>{icePoint=null;iceDown=null};
+  frost.onclick=e=>{e.stopPropagation();skipFlip=false};
+  flip.addEventListener('pointerdown',e=>{if(e.target!==frost)skipFlip=false});
+
+
+
+
+
   function layoutAlbum(){
     const grid=albumVisible() && app.now-album.since>930 && !story.open && !layerMode;
     const key=[grid,view.w,view.h,readSet.size,layerMode].join("|");
@@ -1665,10 +1911,12 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       b.classList.toggle("read",readSet.has(i));
     });
   }
+  let closedLayerAt=-1000;
   function setLayer(mode){
+    if(layerMode&&!mode)closedLayerAt=performance.now();
     layerMode=mode;
     reader.hidden=mode!=="reader";
-    $("inkExit").hidden=mode!=="ink";
+    $("penTools").hidden=mode!=="ink";dockUI();
     document.body.classList.toggle("inkMode",mode==="ink");
     document.body.classList.toggle("finaleMode",mode==="final");
     document.querySelector(".topbar").inert=!!mode;
@@ -1686,10 +1934,11 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     readerAuto=false;
     if(app.mode==="camera"){app.photoFocusIndex=-1;app.photoFocusHoldUntil=0;}
     gestureSince=0;
-    if(readSet.size===9&&!finished&&albumVisible())finishReading();
+    if(readSet.size===9&&!finished&&(albumVisible()||wasOrb))finishReading();
+    wasOrb=false;
   }
   function finishReading(){
-    if(finished||!albumVisible()||story.open)return;
+    if(finished||(!albumVisible()&&!wasOrb)||story.open)return;
     cancelReaderTimers();finished=true;setLayer("final");
     SnowPen.finale(()=>{setLayer("");openStory("nine")});
   }
@@ -1708,7 +1957,9 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     },reducedMotion?10:405);
   }
   function readPhoto(index, auto=false){
-    if(!albumVisible() || (layerMode && layerMode!=="reader"))return;
+    if((!albumVisible()&&!showingOrb()) || (layerMode && layerMode!=="reader"))return;
+    openedAt=performance.now();
+    $("gridReturn").textContent=wasOrb?"返回光球　×":"返回九宫格　×";
     cancelReaderTimers();
     selected=(index+9)%9;readerAuto=auto;
     setLayer("reader");
@@ -1722,7 +1973,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     $("readerCount").textContent="第 "+(selected+1)+" 张　/　9";
     readStatus();
     if(!auto)flip.focus({preventScroll:true});
-    flipDelay=setTimeout(turnOver,reducedMotion?80:620);
+    frostPhoto(!auto&&!wasOrb&&!reducedMotion);
+    if(auto)flipDelay=setTimeout(turnOver,reducedMotion?80:620);
   }
   function offerCard(){
     if(!window.WinterPostcard)return;
@@ -1747,6 +1999,14 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   $("gridReturn").onclick=leaveLayer;
   $("penButton").onclick=()=>{setLayer("ink");clearPhotoCanvas();gridPainted=false;SnowPen.write()};
   $("inkExit").onclick=leaveLayer;
+  for (const btn of [$("inkClear"), $("inkCard"), $("inkExit"), $("gridReturn"), $("readNext"), $("readPrev"), $("makeCard")]) {
+    btn.addEventListener("touchend",e=>{
+      if(!e.cancelable||e.changedTouches.length!==1)return;
+      const hit=e.changedTouches[0],box=btn.getBoundingClientRect();
+      e.preventDefault();e.stopPropagation();
+      if(hit.clientX>=box.left&&hit.clientX<=box.right&&hit.clientY>=box.top&&hit.clientY<=box.bottom)btn.click();
+    },{passive:false});
+  }
   let swipeStart=null;
   reader.addEventListener("pointerdown",e=>{
     if(e.target.closest(".readerBar,.backGrid"))return;
@@ -1755,22 +2015,32 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   reader.addEventListener("pointerup",e=>{
     if(!swipeStart||swipeStart.id!==e.pointerId)return;
     const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
+    if(e.pointerType==="touch" && Math.hypot(dx,dy)<12 && e.target.closest("#readerFlip") && (frost.hidden||frost.style.opacity==="0")){
+      turnOver();openedAt=performance.now();return;
+    }
     if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)){
       stopSwipeClick=true;
       readPhoto(selected+(dx>0?-1:1));
     }
   });
   reader.addEventListener("pointercancel",()=>swipeStart=null);
-  flip.onclick=e=>{if(!stopSwipeClick||e.detail===0)turnOver();stopSwipeClick=false;};
+  let openedAt=0;
+  flip.onclick=e=>{
+    if(e.detail!==0&&performance.now()-openedAt<300)return;
+    if(!frost.hidden&&frost.style.opacity!=="0"){melt();return}
+    if(!skipFlip&&(!stopSwipeClick||e.detail===0))turnOver();
+    stopSwipeClick=skipFlip=false;
+  };
   window.addEventListener("keydown",e=>{
-    if(!layerMode||layerMode==="postcard")return;
+    if(!layerMode||["postcard","game","wish"].includes(layerMode))return;
     e.stopImmediatePropagation();
-    if(e.key==="Escape")leaveLayer();
+    if(e.key==="Escape"){document.body.classList.remove("wishing");leaveLayer()}
     if(layerMode==="reader"&&e.key==="ArrowLeft")readPhoto(selected-1);
     if(layerMode==="reader"&&e.key==="ArrowRight")readPhoto(selected+1);
   },true);
   window.addEventListener("pointerup",e=>{
     if(story.open||layerMode||album.phase!=="off"||app.mode==="loading"||isUiTarget(e.target)||e.button!==0)return;
+    if(tapOrb(e))return;
     const t=performance.now(),x=e.clientX,y=e.clientY;
     const cx=app.openness>.22?app.sphere.x:view.cx,cy=app.openness>.22?app.sphere.y:view.cy;
     if(Math.hypot(x-cx,y-cy)>Math.max(94,app.sphere.r*1.3))return;
@@ -1781,6 +2051,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     }else lastTap={x,y,t};
   });
   function checkReading(now){
+    dockUI();
     layoutAlbum();
     if(app.gesture!=="ok"){gestureSince=0;lastOK=-1}
     if(layerMode==="reader"&&readerAuto&&app.gesture==="open"){
@@ -2159,9 +2430,9 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     photoCtx.restore();
   }
 
-  let gridPainted = false, photosBlank = false;
+  let gridPainted = false, orbPainted = false, photosBlank = false;
   function clearPhotoCanvas() {
-    gridPainted = false;
+    gridPainted = orbPainted = false;
     photoCtx.clearRect(0, 0, view.w, view.h);
   }
 
@@ -2195,7 +2466,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   }
 
   function startAlbum(now) {
-    if (story.open || album.phase !== "off") return;
+    if (story.open || album.phase !== "off" || layerMode) return;
+    app.demo.pinned=false;wasOrb=false;
     resetPhotoSelection();
     album.phase = "charge";
     album.since = now;
@@ -2316,6 +2588,10 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     const t = now / 1000;
     const sphereR = Math.max(1, app.sphere.r);
     photosBlank = false;
+    const stillOrb = fingerOrb() && open>.985 && presence===1 && !app.demo.down
+      && photoCards.every(c=>c.loaded && !c.focus);
+    if(stillOrb && orbPainted && Math.abs(app.sphere.x-app.lastOrbX)
+      +Math.abs(app.sphere.y-app.lastOrbY)+Math.abs(sphereR-app.lastOrbR)<.24) return;
     const still = grid && now - album.since >= 980 && app.gesture !== "open" && app.gesture !== "ok"
       && app.photoFocusIndex < 0 && app.photoDebugFocus < 0 && photoCards.every(card => !card.focus && card.loaded);
     if (still && gridPainted) return;
@@ -2328,6 +2604,17 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
     if (grid) {
       arrangeGrid(now);
+    } else if(fingerOrb()){
+      const radius=Math.min(sphereR*.65,144,view.w*.247);
+      for(const card of photoCards){
+        const i=card.index,angle=(i<4?i:i-1)*TAU/8-Math.PI*.75;
+        const side=Math.min(48,Math.max(27,radius*.44));
+        card.x=app.sphere.x+(i===4?0:Math.cos(angle)*radius);
+        card.y=app.sphere.y+(i===4?0:Math.sin(angle)*radius);
+        card.baseW=side*Math.min(1,card.aspect);
+        card.baseH=side/Math.max(1,card.aspect);
+        card.rotation=0;card.visible=presence;
+      }
     } else {
       for (const card of photoCards) {
         const layout = PHOTO_LAYOUT[card.index];
@@ -2358,7 +2645,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     }
 
     const canUsePhotos = presence > (grid ? .95 : .22) && !story.open;
-    const canAim = !grid || (app.mode === "camera" && (app.gesture === "open" || app.gesture === "ok"));
+    const canAim = !fingerOrb()&&(!grid || (app.mode === "camera" && (app.gesture === "open" || app.gesture === "ok")));
     const okGesture = canUsePhotos && app.mode === "camera" && app.gesture === "ok";
     const aimX = app.hand.visible ? app.hand.x * view.w : -9999;
     const aimY = app.hand.visible ? app.hand.y * view.h : -9999;
@@ -2456,6 +2743,10 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     }
 
     gridPainted = still;
+    orbPainted = stillOrb;
+    if(stillOrb){
+      app.lastOrbX=app.sphere.x;app.lastOrbY=app.sphere.y;app.lastOrbR=sphereR;
+    }
     if (canAim && (!grid || targetIndex < 0)) drawAimReticle(aimX, aimY, aimedIndex, targetIndex, presence, now);
 
     photoCtx.globalAlpha = 1;
@@ -2772,7 +3063,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   function buildParticles() {
     const area = view.w * view.h;
     const compact = view.w < 760 || area < 720000;
-    const foliageCount = mobileView ? 1270 : compact ? 1900 : 2850;
+    const foliageCount = mobileView ? 1060 : compact ? 1900 : 2850;
     const lightCount = compact ? 112 : 168;
     const ornamentCount = compact ? 15 : 25;
     const dustCount = compact ? 66 : 114;
@@ -2986,7 +3277,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       c.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
 
-    gridPainted = false;
+    gridPainted = orbPainted = false;
     for (const card of photoCards) card.square = card.orb = null;
     updateMetrics();
     setupBackground();
@@ -3070,7 +3361,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
     const sphereRadiusBase = Math.min(view.w * 0.36, view.h * 0.34, 350);
     const sphereTargetX = view.cx + (album.phase !== "off" ? 0 :
-      (app.hand.visible ? app.hand.nx * Math.min(view.w * 0.23, view.treeH * 0.44) : 0)
+      (app.hand.visible ? app.hand.nx * Math.min(view.w * (fingerOrb()?.12:.23), view.treeH * .44) : 0)
       + app.gustX * 0.2);
     const sphereTargetY = view.cy
       + (album.phase === "off" && app.hand.visible ? app.hand.ny * view.h * 0.07 : 0);
@@ -3091,7 +3382,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
     let desired = 0;
     if (app.mode === "camera") desired = (app.gesture === "open" || app.gesture === "ok") ? 1 : 0;
-    else if (app.mode === "demo") desired = (app.demo.down || app.demo.keyOpen || app.demo.debugOpen) ? 1 : 0;
+    else if (app.mode === "demo") desired = (app.demo.pinned || app.demo.down || app.demo.keyOpen || app.demo.debugOpen) ? 1 : 0;
     if (album.phase !== "off") desired = album.phase === "charge" ? 1 : 0;
     app.openTarget = desired;
 
@@ -3164,7 +3455,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
   function drawHandField(now) {
     if (album.phase !== "off") return;
-    if (!app.hand.visible || app.openness < 0.025) return;
+    if (fingerOrb()||!app.hand.visible || app.openness < 0.025) return;
     const energy = app.openness;
     const hx = app.hand.x * view.w;
     const hy = app.hand.y * view.h;
@@ -3219,12 +3510,80 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     ctx.globalAlpha = 1;
   }
 
+  let orbTextures=null, orbBatches=null, rimSprite=null;
+
+  function prepareOrb() {
+    // Group additive sprites once so the canvas can reuse each texture.
+    const buckets=new Map();
+    for (const p of particles) {
+      if(!buckets.has(p.sprite))buckets.set(p.sprite,[[],[],[]]);
+      const group=buckets.get(p.sprite);
+      if(p.kind==="foliage")group[(group[0].length+group[1].length)%2].push(p);
+      else group[2].push(p);
+    }
+    orbBatches=[[],[],[]];
+    orbTextures=new Map();
+    for(const [sprite,group] of buckets) {
+      for(let i=0;i<3;i++)orbBatches[i].push(...group[i]);
+      if(!group[2].some(p=>p.kind==="light"))continue;
+      // Bake the lamp and its halo together for the sphere pass.
+      const tile=document.createElement("canvas");
+      tile.width=tile.height=76;
+      const c=tile.getContext("2d");
+      c.globalCompositeOperation="lighter";
+      c.globalAlpha=.15;c.drawImage(sprite,0,0,76,76);
+      c.globalAlpha=1;c.drawImage(sprite,18,18,40,40);
+      orbTextures.set(sprite,tile);
+    }
+    rimSprite=document.createElement("canvas");
+    rimSprite.width=rimSprite.height=320;
+    const c=rimSprite.getContext("2d");
+    const g=c.createRadialGradient(160,160,160*.82/1.2,160,160,160);
+    g.addColorStop(0,"rgba(25,138,190,0)");
+    g.addColorStop(.72,"rgba(40,191,220,.12)");
+    g.addColorStop(1,"rgba(40,191,220,0)");
+    c.fillStyle=g;c.fillRect(0,0,320,320);
+  }
+
+  function drawOrbBatch(list,t,dt,scale,cy,sy,ct,st,alternate) {
+    const {x,y,r}=app.sphere;
+    const decay=-dt*SCATTER_MOTION_MULTIPLIER;
+    const alphaScale=alternate?1.602:.90;
+    for(let i=0;i<list.length;i++){
+      const p=list[i],kind=p.kind;
+      const rx=p.sphereX*cy+p.sphereZ*sy,rz=p.sphereZ*cy-p.sphereX*sy;
+      const ty=p.sphereY*ct-rz*st,tz=p.sphereY*st+rz*ct;
+      const depth=clamp(.5+.5*tz,0,1);
+      const radius=r*(1+.012*Math.sin(t*1.15+p.spherePhase))/(1-tz*.2);
+      const ease=1-Math.exp(p.floatSpeed*decay);
+      p.x+=(x+rx*radius-p.x)*ease;
+      p.y+=(y+ty*radius-p.y)*ease;
+      const phase=p.phase,tw=t*p.tw;
+      let sprite=p.sprite;
+      let size=p.size*scale*p.depthScale*1.15*(.78+.42*depth)*(.973+.054*Math.sin(t*.7+phase));
+      let a=p.alpha*alphaScale*(.46+.54*depth);
+      if(kind==="foliage"){
+        a*=.82+.18*Math.sin(tw+phase);size*=1.27;
+      }else if(kind==="light"){
+        a*=1.02*(.64+.36*Math.sin(tw*2.3+phase));
+        sprite=orbTextures.get(p.sprite);size*=1.9*(1.03+.1*Math.sin(tw*2.2+phase));
+      }else if(kind==="star"){
+        a*=1.1*(.7+.3*Math.sin(tw*2+phase));size*=.9+.1*Math.sin(tw*1.8+phase);
+      }else if(kind==="ornament"){
+        a*=.82+.18*Math.sin(tw*1.6+phase);size*=.98+.02*Math.sin(t*1.2+phase);
+      }else a*=.8*(.82+.18*Math.sin(tw+phase));
+      ctx.globalAlpha=Math.min(1,a);
+      ctx.drawImage(sprite,p.x-size*.5,p.y-size*.5,size,size);
+    }
+  }
+
   function drawTree(now) {
     const t = now / 1000;
-    const dt = Math.min(0.035, Math.max(0.001, (now - (drawTree.last || now)) / 1000));
+    const dt = Math.min(0.055, Math.max(0.001, (now - (drawTree.last || now)) / 1000));
     drawTree.last = now;
     const open = app.openness;
     const intro = app.intro;
+    wishEnergy = starPressed ? clamp((now-wishHold)/580,0,1) : Math.max(0,wishEnergy-dt*2.5);
     const scale = clamp(view.treeH / 700, 0.66, 1.32);
 
     ctx.globalCompositeOperation = "destination-out";
@@ -3238,7 +3597,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     const auraSprite = getSprite("emerald");
     ctx.drawImage(auraSprite, view.cx - auraSize * 0.5, view.cy + view.treeH * 0.05 - auraSize * 0.5, auraSize, auraSize);
 
-    if (treeHazeCanvas) {
+    if (treeHazeCanvas && (!mobileView || open < .98)) {
       const hazeH = view.treeH * 1.05;
       const hazeW = hazeH * (840 / 1120);
       const hazeTop = view.cy - view.treeH * 0.46 - (74 / 1120) * hazeH;
@@ -3260,7 +3619,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     const sinSphereTilt = Math.sin(sphereTilt);
     const sphereRadius = app.sphere.r;
 
-    if (starMetrics) {
+    if (starMetrics && open < .83) {
       const starPoint = projectTreePoint({ bx: 0, by: starMetrics.y, bz: 0 }, cosY, sinY);
       const starAlpha = Math.pow(1 - open, 2.8) * smoothstep(0.35, 0.95, intro);
       const starSize = view.treeH * 0.071 * (0.96 + 0.04 * Math.sin(t * 1.55));
@@ -3280,7 +3639,15 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       }
     }
 
-    if (open > 0.04 && sphereRadius > 1) {
+    const settled=mobileView && open>.84 && intro===1 && !wishEnergy;
+    if (settled) {
+      if(!orbBatches) prepareOrb();
+      const rs=sphereRadius*1.2;
+      ctx.globalCompositeOperation="source-over";
+      ctx.globalAlpha=open*.34;
+      ctx.drawImage(rimSprite,app.sphere.x-rs,app.sphere.y-rs,rs*2,rs*2);
+      ctx.globalCompositeOperation="lighter";
+    } else if (open > 0.04 && sphereRadius > 1) {
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = open * 0.34 * intro;
@@ -3299,9 +3666,27 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     }
 
     const treeEase = 1 - Math.exp(-16.5 * dt);
-    for (let i = 0; i < particles.length; i++) {
+    const idleTree=open===0;
+    // When the phone is busy with camera processing, reuse alternate foliage
+    // passes in the trail buffer while animating highlights every display frame.
+    if(mobileView){
+      const delta=dt*1000;
+      app.renderMs=(app.renderMs||16)*.93+delta*.07;
+      if(app.renderMs>18)app.lightPass=true;
+      if(app.renderMs<12.7)app.lightPass=false;
+    }
+    const interleave=mobileView&&!wishEnergy&&app.intro>.99&&((app.lightPass&&idleTree)||(open>.985&&album.phase==="off"&&Math.abs(app.hand.vx)<.14));
+    app.tickBit=1-(app.tickBit||0);
+
+    if(settled){
+      const motionDt=interleave?dt*2:dt;
+      drawOrbBatch(orbBatches[app.tickBit],t,motionDt,scale,cosSphereYaw,sinSphereYaw,cosSphereTilt,sinSphereTilt,interleave);
+      if(!interleave)drawOrbBatch(orbBatches[1-app.tickBit],t,dt,scale,cosSphereYaw,sinSphereYaw,cosSphereTilt,sinSphereTilt,false);
+      drawOrbBatch(orbBatches[2],t,dt,scale,cosSphereYaw,sinSphereYaw,cosSphereTilt,sinSphereTilt,false);
+    } else for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      const mixT = clamp((open - p.release * .72) / .38, 0, 1);
+      if(interleave&&p.kind==="foliage"&&(i&1)===app.tickBit)continue;
+      const mixT = idleTree?0:clamp((open - p.release * .72) / .38, 0, 1);
       const mix = mixT * mixT * (3 - 2 * mixT);
       let px = 0, py = 0, z = 0, depth = 0;
       if (mix < 1) {
@@ -3310,7 +3695,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
         px = view.cx + rx * view.treeH * (1 + z * .4);
         py = view.cy + (p.by + z * .016) * view.treeH;
       }
-      let ease = treeEase;
+      let ease = interleave&&p.kind==="foliage"?treeEase*(2-treeEase):treeEase;
       if (mix > 0) {
         const rx = p.sphereX * cosSphereYaw + p.sphereZ * sinSphereYaw;
         const rz = p.sphereZ * cosSphereYaw - p.sphereX * sinSphereYaw;
@@ -3320,7 +3705,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
         const r = sphereRadius * (1 + Math.sin(t * 1.15 + p.spherePhase) * .012) / Math.max(.72, 1 - tz * .2);
         px = lerp(px, app.sphere.x + rx * r, mix);
         py = lerp(py, app.sphere.y + ty * r, mix);
-        ease = 1 - Math.exp(-lerp(16.5, p.floatSpeed * SCATTER_MOTION_MULTIPLIER, mix) * dt);
+        const motionDt=interleave&&p.kind==="foliage"?dt*2:dt;
+        ease = 1 - Math.exp(-lerp(16.5, p.floatSpeed * SCATTER_MOTION_MULTIPLIER, mix) * motionDt);
       }
       p.x += (px - p.x) * ease;
       p.y += (py - p.y) * ease;
@@ -3336,10 +3722,11 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       if (mix > 0.001) alpha *= lerp(1, 0.46 + 0.54 * depth, mix);
       if (p.kind === "light") alpha *= 1.02;
       if (p.kind === "dust") alpha *= 0.8;
+      if(interleave&&p.kind==="foliage")alpha*=1.78;
       if (p.kind === "star" && open > 0.8) alpha *= 1.1;
       if (alpha < 0.006) continue;
 
-      let size = p.size * scale * p.depthScale * (mobileView && p.kind === "foliage" ? 1.17 : 1);
+      let size = p.size * scale * p.depthScale * (mobileView && p.kind === "foliage" ? 1.27 : 1);
       if (p.kind === "light") size *= 0.9 + 0.1 * Math.sin(t * p.tw * 2.2 + p.phase) + mix * 0.13;
       if (p.kind === "ornament") size *= 0.98 + 0.02 * Math.sin(t * 1.2 + p.phase);
       if (p.kind === "star") size *= 0.9 + 0.1 * Math.sin(t * p.tw * 1.8 + p.phase);
@@ -3348,7 +3735,11 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       if (mix) size *= lerp(1, 0.91 + 0.18 * Math.sin(t * 0.7 + p.phase), mix * 0.3);
       if (size < 0.1) continue;
 
-      ctx.globalAlpha = alpha;
+      if(wishEnergy>0 && p.by>.5-wishEnergy*1.08 && i%5===0){
+        const spark=size*2.3;
+        ctx.globalAlpha=.78;ctx.drawImage(getSprite("starGold"),p.x-spark/2,p.y-spark/2,spark,spark);
+      }
+      ctx.globalAlpha = Math.min(1,alpha);
       ctx.drawImage(p.sprite, p.x - size / 2, p.y - size / 2, size, size);
 
       if (p.kind === "light") {
@@ -3395,8 +3786,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       return;
     }
 
-    if (layerMode === "final" || layerMode === "postcard" || layerMode === "ink") {
-      if (layerMode !== "postcard") window.ChristmasWeather.frame(now);
+    if (layerMode && !(layerMode==="reader"&&readerAuto)) {
+      if(!["postcard","game","wish"].includes(layerMode))window.ChristmasWeather.frame(now);
       requestAnimationFrame(frame);
       return;
     }
@@ -3454,7 +3845,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     let camMeta = "等待手掌";
 
     if (app.mode === "loading") {
-      camMeta = "正在连接";
+      camMeta = app.camera.stream?"正在载入手势":"等待授权";
     } else if (app.mode === "camera") {
       if (!app.hasResults) {
         camMeta = "校准中";
@@ -3491,9 +3882,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     let btnDisabled = false;
     let btnActive = false;
     if (app.mode === "loading") {
-      btnLabel = "连接中";
+      btnLabel = "取消";
       btnLoading = true;
-      btnDisabled = true;
     } else if (app.mode === "camera") {
       btnLabel = "关闭手势";
       btnActive = true;
@@ -3718,6 +4108,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       releaseCameraMedia();
     }
     if (app.mode === "demo") {
+      app.demo.pinned=false;wasOrb=false;
+      if(finished){finished=false;readSet.clear();selected=0}
       app.demo.down = false;
       app.demo.keyOpen = false;
       app.demo.pointerActive = false;
@@ -3891,7 +4283,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
   // 同时最多一帧在途，识别慢时跳过旧帧，不让视频积压。
   function createHandWorker(options, wasmRoot) {
-    const worker = new Worker(new URL("./hand-worker.js", document.baseURI));
+    const worker = new Worker(new URL("./hand-worker.js?v=427c24bd5", document.baseURI));
     return new Promise((resolve, reject) => {
       let timer, pending = null, ready = false;
       function fail(reason) {
@@ -3933,7 +4325,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
           pending = null;
         }
       };
-      timer = setTimeout(() => fail(new Error("worker-init-timeout")), 12000);
+      timer = setTimeout(() => fail(new Error("worker-init-timeout")), 53000);
       worker.postMessage({init:true, wasmRoot, options});
     });
   }
@@ -3950,21 +4342,10 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       const vendorRoot = new URL("./vendor/", document.baseURI);
       const bundleUrl = new URL("vision_bundle.js", vendorRoot).href;
       const wasmRoot = new URL("wasm", vendorRoot).href;
-      const wasmProbeUrl = new URL("wasm/vision_wasm_internal.wasm", vendorRoot).href;
+
       const modelUrl = new URL("hand_landmarker.task", vendorRoot).href;
 
-      let modelProbe;
-      let wasmProbe;
-      try {
-        [modelProbe, wasmProbe] = await Promise.all([
-          fetch(modelUrl, { method: "HEAD", cache: "no-store" }),
-          fetch(wasmProbeUrl, { method: "HEAD", cache: "no-store" })
-        ]);
-      } catch (err) {
-        throw new Error("local-assets-unreachable");
-      }
-      if (!modelProbe.ok || !wasmProbe.ok) throw new Error("local-assets-missing");
-
+      // 网络下载和运行时初始化并行，省去额外的 HEAD 请求。
       const options = {
         baseOptions: {modelAssetPath: modelUrl, delegate: "CPU"},
         runningMode: "VIDEO", numHands: 2,
@@ -4083,11 +4464,16 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     });
   }
 
-  async function tryCameraStream(videoConstraints, tag) {
+  async function tryCameraStream(videoConstraints, tag, token) {
     let stream = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraints });
+      if(token!==app.camera.token){for(const t of stream.getTracks())t.stop();throw new Error("cancelled")}
       app.camera.stream = stream;
+      cameraCard.classList.add("visible");
+      app.camera.warm=ensureHandsLibrary();
+      app.camera.warm.catch(()=>{});
+      lastUiKey="";syncUI(performance.now());
       window.ChristmasWeather.setCameraActive(true);
       for (const track of stream.getVideoTracks()) {
         track.addEventListener("ended", () => {
@@ -4113,7 +4499,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       if (stream) {
         for (const track of stream.getTracks()) track.stop();
       }
-      if (app.camera.stream && app.camera.stream !== stream) throw err;
+      if(token!==app.camera.token || (app.camera.stream && app.camera.stream!==stream))throw err;
       app.camera.stream = null;
       window.ChristmasWeather.setCameraActive(false);
       camVideo.srcObject = null;
@@ -4121,7 +4507,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     }
   }
 
-  async function openCameraStream() {
+  async function openCameraStream(token) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       const err = new Error("media-unsupported");
       err.code = "unsupported";
@@ -4130,16 +4516,15 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     }
 
     const preferred = app.camera.deviceId || readSavedCameraId();
-    const devices = await listVideoInputs();
-    
+    const devices = mobileView ? [] : await listVideoInputs();
     const hasLabels = devices.some((device) => !!(device.label && device.label.length));
 
     const attempts = [];
-    if (preferred) {
+    if (preferred&&!mobileView) {
       attempts.push({ tag: "preferred", video: Object.assign({ deviceId: { exact: preferred } }, CAMERA_BASE_VIDEO) });
       attempts.push({ tag: "preferred-bare", video: { deviceId: { exact: preferred } } });
     }
-    attempts.push({ tag: "default", video: Object.assign({ facingMode: "user" }, CAMERA_BASE_VIDEO) });
+    attempts.push({tag:"default",video:{facingMode:{ideal:"user"},...(mobileView&&app.camera.deviceId?{deviceId:{ideal:app.camera.deviceId}}:{}),...CAMERA_BASE_VIDEO}});
     attempts.push({ tag: "default-bare", video: true });
     if (hasLabels && devices.length > 1) {
       devices.forEach((device, index) => {
@@ -4154,9 +4539,10 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     const errors = [];
     for (let i = 0; i < attempts.length; i++) {
       
-      if (i > 0) await sleep(i < 3 ? 260 : 420);
+      if(i>0)await sleep(mobileView?60:230);
+      if(token!==app.camera.token)throw new Error("cancelled");
       try {
-        const stream = await tryCameraStream(attempts[i].video, attempts[i].tag);
+        const stream = await tryCameraStream(attempts[i].video, attempts[i].tag,token);
         const track = stream.getVideoTracks()[0];
         const settings = track && track.getSettings ? track.getSettings() : {};
         app.camera.activeDeviceId = (settings && settings.deviceId) || preferred || "";
@@ -4185,6 +4571,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   function releaseCameraMedia() {
     closeAlbum();
     app.camera.detecting = false;
+    app.camera.warm=null;
     cancelAnimationFrame(app.camera.detectRaf);
     if (app.camera.videoCallback != null) camVideo.cancelVideoFrameCallback?.(app.camera.videoCallback);
     app.camera.videoCallback = null;
@@ -4285,24 +4672,11 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
     try {
       
-      const warming = ensureHandsLibrary();
-      warming.catch(()=>{});
-      await openCameraStream();
-      if (token !== app.camera.token) {
-        releaseCameraMedia();
-        return;
-      }
-      cameraCard.classList.add("visible");
+      await openCameraStream(token);
+      if(token!==app.camera.token)return;
       updateCameraPreviewSize();
-      lastUiKey = "";
-      syncUI(performance.now());
-
-      await withTimeout(warming, 45000, "vision-init-timeout");
-      if (token !== app.camera.token) {
-        releaseCameraMedia();
-        return;
-      }
-
+      await withTimeout(app.camera.warm,65000,"vision-init-timeout");
+      if(token!==app.camera.token)return;
       app.mode = "camera";
       app.hasResults = false;
       app.hasHand = false;
@@ -4399,6 +4773,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       releaseCameraMedia();
     }
     app.mode = "demo";
+    app.demo.pinned=mobileView&&!cameraCard.classList.contains("failed");
     app.demo.down = false;
     app.demo.keyOpen = false;
     app.demo.pointerActive = false;
@@ -4413,6 +4788,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
 
   function stopDemo() {
     if (app.mode !== "demo") return;
+    app.demo.pinned=false;wasOrb=false;
     closeAlbum();
     app.mode = "idle";
     app.demo.down = false;
@@ -4442,14 +4818,14 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
       if (!running()) return;
       const detector = cam.hands;
       const time = metadata?.mediaTime ?? camVideo.currentTime;
-      const interval = detector?.threaded ? 16 : 56;
+      const interval = detector?.threaded ? 12 : 48;
       if (!detector || document.hidden || camVideo.readyState < 2 ||
           (layerMode && !(layerMode==="reader" && readerAuto)) ||
           time === cam.lastVideoTime || now - lastSent < interval) return next();
-      if (cam.busy) {cam.fresh = true;return next()}
+      if (cam.busy) return next();
       cam.lastVideoTime = time;
       cam.busy = true;
-      cam.fresh = false;
+
       if(detector.threaded)next();
       lastSent = now;
       cam.sendStarted++;
@@ -4725,7 +5101,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   
   // ─────────────────────────────────────────────────────────────
   cameraBtn.addEventListener("click", () => {
-    if (app.mode === "loading") return;
+    if(layerMode || story.open || performance.now()-closedLayerAt<430)return;
+    if (app.mode === "loading"){stopCamera();return}
     if (app.mode === "camera") stopCamera();
     else startCamera();
   });
@@ -4785,14 +5162,14 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
   });
 
   window.addEventListener("pointermove", (event) => {
-    if (app.mode !== "demo") return;
+    if (app.mode !== "demo"||layerMode||isUiTarget(event.target)||(fingerOrb()&&(!app.demo.down||!downPoint||Math.hypot(event.clientX-downPoint.x,event.clientY-downPoint.y)<9))) return;
     app.demo.pointerActive = true;
     app.demo.x = clamp(event.clientX / Math.max(1, view.w), 0.02, 0.98);
     app.demo.y = clamp(event.clientY / Math.max(1, view.h), 0.03, 0.95);
   }, { passive: true });
 
   function isUiTarget(target) {
-    return !!layerMode || !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather, #winterReader, #tileButtons, #winterDock, #inkExit, #snowPen, dialog");
+    return !!layerMode || !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather, #winterReader, #tileButtons, #winterDock, #inkExit, #snowPen, dialog, #playDock, #starTouch, #penTools, #snowMenu, #catch-snow");
   }
 
   window.addEventListener("pointerdown", (event) => {
@@ -4800,6 +5177,8 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-heig
     if (event.button !== undefined && event.button !== 0 && event.pointerType === "mouse") return;
     if (isUiTarget(event.target)) return;
     app.demo.down = true;
+    if(mobileView&&app.demo.pinned)return;
+    if(mobileView){app.demo.pinned=true;return}
     app.demo.pointerActive = true;
     app.demo.x = clamp(event.clientX / Math.max(1, view.w), 0.02, 0.98);
     app.demo.y = clamp(event.clientY / Math.max(1, view.h), 0.03, 0.95);
