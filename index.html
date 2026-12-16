@@ -1214,6 +1214,56 @@
     body:has(#albumBtn.active) .camera-card .privacy { display: none; }
   }
   body:has(#albumBtn.active) .camera-card.failed { visibility: hidden; opacity: 0; pointer-events: none; }
+#winterDock, #inkExit, #readHint, #winterReader, #winterReader * { box-sizing:border-box; }
+#winterDock[hidden],#inkExit[hidden],#readHint[hidden],#winterReader[hidden],#tileButtons[hidden]{display:none!important}
+#winterDock,#inkExit,#readHint{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:24}
+#winterDock,#inkExit{bottom:max(23px,calc(env(safe-area-inset-bottom) + 14px));display:flex;align-items:center;gap:14px}
+#winterDock button,#inkExit,.readerBar button,#winterReader .backGrid{cursor:pointer;color:#e9f5ff;background:#0a1a31ed;border:1px solid #99cfff5c;min-height:42px;padding:0 17px;border-radius:24px;font:500 13px var(--sans);letter-spacing:.08em;box-shadow:0 6px 18px #010b1e55}
+#winterDock button:hover,#inkExit:hover,.readerBar button:hover,#winterReader .backGrid:hover {background:#173458}
+#inkExit{z-index:36;color:#ffdfa0;gap:8px;}
+#readHint{font:12px var(--sans);letter-spacing:.11em;color:#e2edff;text-shadow:0 1px 6px #030918;pointer-events:none}
+#tileButtons{position:fixed;inset:0;pointer-events:none;z-index:10}
+#tileButtons button{cursor:pointer;position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:transparent;border:0;border-radius:4px}
+#tileButtons button:focus-visible,#tileButtons button:hover{outline:1px solid #ffdfa0;outline-offset:3px}
+#tileButtons button.read::after{content:"✓";position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;color:#273042;background:#ffe5a4;font:700 12px var(--sans)}
+#winterReader{display:flex;align-items:center;justify-content:center;flex-direction:column;position:fixed;inset:0;z-index:34;gap:18px;background:radial-gradient(ellipse at 50% 48%,#091d35b8,#010817ef);touch-action:none}
+#readerFlip{cursor:pointer;position:relative;display:block;background:none;border:0;padding:0;width:min(80vw,360px,50vh);aspect-ratio:4/5;perspective:1200px;outline-offset:6px;touch-action:none}
+.readerLeaf{display:block;position:absolute;inset:0;transform-style:preserve-3d;transition:transform .68s cubic-bezier(.25,.76,.31,1)}
+#readerFlip.reversed .readerLeaf{transform:rotateY(180deg)}
+.readerLeaf>span{position:absolute;inset:0;box-shadow:0 24px 66px #030815ac;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #e4ca93;border-radius:7px;background:#fff8e9}
+.readerLeaf .face {padding:9px;display:flex;align-items:center;justify-content:center;background:#f9f0dc}
+.face img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.readerLeaf .verso{display:flex;align-items:center;justify-content:center;flex-direction:column;transform:rotateY(180deg);background:radial-gradient(ellipse at 55% 35%,#fffdf4,#fbefd5);color:#243451;outline:1px solid #bb945b;outline-offset:-12px}
+.verso .crest{color:#a6864c;letter-spacing:.24em;font:italic clamp(15px,4.3vw,20px) Georgia,serif;position:absolute;top:13%}
+.verso .written{white-space:pre-line;display:block;font:500 min(4.5vw,20px,3.05vh)/2 "STKaiti","KaiTi","Songti SC",serif;letter-spacing:.04em}
+.verso .foot{position:absolute;bottom:12%;color:#a04037;font:16px Georgia,serif;letter-spacing:.2em}
+.readerBar{display:flex;align-items:center;gap:10px}
+.readerBar .nav{font-size:21px;width:44px;padding:0}
+.readerBar #makeCard{color:#ffdfa0;border-color:#edd09987}
+#readerCount{color:#d7e9fe;font:13px var(--sans);letter-spacing:.14em}
+#winterReader .backGrid{position:absolute;right:18px;top:max(14px,env(safe-area-inset-top));padding:0 14px}
+#readerProgress{font:12px var(--sans);color:#c5d9f0;letter-spacing:.12em}
+body.inkMode .topbar,body.finaleMode .topbar,body.inkMode .camera-card,body.finaleMode .camera-card{visibility:hidden;pointer-events:none}
+@media(max-height:530px){
+  #winterReader{gap:7px}
+  #readerFlip{width:min(73vw,53vh)}
+  #winterDock{bottom:8px}
+  #winterDock button{min-height:34px;font-size:11px}
+  .verso .crest,.verso .foot{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.readerLeaf{transition-duration:.01s}}
+@media(pointer:coarse), (max-width:760px){
+  .grain{display:none}
+  .aurora{animation:none;filter:none}
+  .camera-card{backdrop-filter:none;-webkit-backdrop-filter:none}
+  #camVideo{filter:none}
+  .camera-card.visible:not(.failed){width:clamp(94px,28vw,126px);top:66px;left:10px;bottom:auto}
+  .camera-card.visible:not(.failed) .privacy{display:none}
+  body:has(#albumBtn.active) .camera-card.visible:not(.failed){top:64px;bottom:auto;width:clamp(76px,22vw,110px)}
+  @media(max-height:520px){body:has(#albumBtn.active) .camera-card.visible:not(.failed){width:74px;left:6px;top:58px}}
+}
+
+body:has(#winterReader:not([hidden])) .topbar{visibility:hidden} @media(max-height:450px){#readHint{display:none}}
 </style>
 </head>
 <body>
@@ -1357,7 +1407,38 @@
     <p class="sr-only" id="storyA11y"></p>
   </section>
 
-<script src="./festive-weather.js"></script>
+  <div id="tileButtons" role="group" aria-label="九张照片" hidden></div>
+  <div id="readHint" hidden></div>
+  <div id="winterDock" hidden>
+    <button id="penButton" type="button">✧　雪中写字</button>
+    <button id="winterCard" type="button">制作明信片</button>
+  </div>
+  <button id="inkExit" hidden type="button">写好了　✓</button>
+  <div id="winterReader" role="dialog" aria-modal="true" aria-label="照片里的悄悄话" hidden>
+    <button type="button" class="backGrid" id="gridReturn">返回九宫格　×</button>
+    <div id="readerCount"></div>
+    <button id="readerFlip" type="button" aria-label="翻面">
+      <span class="readerLeaf">
+        <span class="face"><img alt="照片" id="readerImage" draggable="false"></span>
+        <span class="verso">
+          <span class="crest">Merry Christmas</span>
+          <span class="written" id="readerText"></span>
+          <span class="foot">✧　❄　✧</span>
+        </span>
+      </span>
+    </button>
+    <div id="readerProgress"></div>
+    <div class="readerBar">
+      <button class="nav" id="readPrev" type="button" aria-label="上一张">‹</button>
+      <button id="makeCard" type="button">制作明信片</button>
+      <button class="nav" id="readNext" type="button" aria-label="下一张">›</button>
+    </div>
+  </div>
+  <script src="./notes.js"></script>
+  <script src="./snowpen.js"></script>
+  <script src="./postcard.js"></script>
+  <script src="./festive-weather.js"></script>
+
 <script>
 (() => {
   "use strict";
@@ -1552,6 +1633,164 @@
     "./photos/photo-4.jpg", "./photos/photo-5.jpg", "./photos/photo-6.jpg",
     "./photos/photo-7.jpg", "./photos/photo-8.jpg", "./photos/photo-9.jpg"
   ];
+  const mobileView = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches || innerWidth < 760;
+  const winter = window.WINTER;
+  winter.photos = PHOTO_SOURCES.slice();
+  
+  const readSet = new Set(), tiles = $("tileButtons"), reader = $("winterReader"), flip = $("readerFlip");
+  const progressText = $("readerProgress"), snowToolbar = $("winterDock");
+  let selected = 0, layerMode = "", readerAuto = false, shownLayout = "", flipDelay, endDelay, markDelay;
+  let lastTap = null, gestureSince = 0, finished = false, lastOK = -1, stopSwipeClick = false;
+  const buttons = PHOTO_SOURCES.map((_, i) => {
+    const b=document.createElement("button");
+    b.type="button";b.setAttribute("aria-label","读第"+(i+1)+"张照片");
+    b.addEventListener("click",()=>readPhoto(i));
+    tiles.appendChild(b);
+    return b;
+  });
+  function layoutAlbum(){
+    const grid=albumVisible() && app.now-album.since>930 && !story.open && !layerMode;
+    const key=[grid,view.w,view.h,readSet.size,layerMode].join("|");
+    if(key===shownLayout)return;
+    shownLayout=key;
+    tiles.hidden=$("readHint").hidden=snowToolbar.hidden=!grid;
+    if(!grid)return;
+    const side=gridSide();
+    $("readHint").style.top=(view.h/2+side*2.08+Math.min(20,view.h*.03))+"px";
+    $("readHint").textContent="轻点照片读悄悄话　·　"+readSet.size+" / 9";
+    buttons.forEach((b,i)=>{
+      b.style.left=view.w/2+(i%3-1)*side*1.53+"px";
+      b.style.top=view.h/2+(Math.floor(i/3)-1)*side*1.53+"px";
+      b.style.width=b.style.height=Math.max(34,side*1.13)+"px";
+      b.classList.toggle("read",readSet.has(i));
+    });
+  }
+  function setLayer(mode){
+    layerMode=mode;
+    reader.hidden=mode!=="reader";
+    $("inkExit").hidden=mode!=="ink";
+    document.body.classList.toggle("inkMode",mode==="ink");
+    document.body.classList.toggle("finaleMode",mode==="final");
+    document.querySelector(".topbar").inert=!!mode;
+    cameraCard.inert=!!mode;
+    window.ChristmasWeather.setPaused(!!mode);
+    app.peaceSince=0;
+    layoutAlbum();
+  }
+  function cancelReaderTimers(){
+    clearTimeout(flipDelay);clearTimeout(markDelay);clearTimeout(endDelay);
+  }
+  function leaveLayer(){
+    cancelReaderTimers();
+    SnowPen.stop();setLayer("");
+    readerAuto=false;
+    if(app.mode==="camera"){app.photoFocusIndex=-1;app.photoFocusHoldUntil=0;}
+    gestureSince=0;
+    if(readSet.size===9&&!finished&&albumVisible())finishReading();
+  }
+  function finishReading(){
+    if(finished||!albumVisible()||story.open)return;
+    cancelReaderTimers();finished=true;setLayer("final");
+    SnowPen.finale(()=>{setLayer("");openStory("nine")});
+  }
+  function readStatus(){
+    progressText.textContent=flip.classList.contains("reversed") ?
+      "点看原图　·　已读 "+readSet.size+"/9" : "轻点翻面　·　左右滑动换照片";
+  }
+  function turnOver(){
+    if(layerMode!=="reader")return;
+    cancelReaderTimers();
+    const back=flip.classList.toggle("reversed");
+    readStatus();
+    if(back)markDelay=setTimeout(()=>{
+      readSet.add(selected);readStatus();
+      if(readSet.size===9&&!finished)endDelay=setTimeout(finishReading,4100);
+    },reducedMotion?10:405);
+  }
+  function readPhoto(index, auto=false){
+    if(!albumVisible() || (layerMode && layerMode!=="reader"))return;
+    cancelReaderTimers();
+    selected=(index+9)%9;readerAuto=auto;
+    setLayer("reader");
+    clearPhotoCanvas();gridPainted=false;
+    flip.classList.remove("reversed");
+    flip.style.visibility="visible";
+    const leaf=flip.firstElementChild;
+    leaf.style.transition="none";void leaf.offsetWidth;leaf.style.transition="";
+    $("readerImage").src=PHOTO_SOURCES[selected];
+    $("readerText").textContent=winter.notes[selected];
+    $("readerCount").textContent="第 "+(selected+1)+" 张　/　9";
+    readStatus();
+    if(!auto)flip.focus({preventScroll:true});
+    flipDelay=setTimeout(turnOver,reducedMotion?80:620);
+  }
+  function offerCard(){
+    if(!window.WinterPostcard)return;
+    if(location.protocol==="file:" && !winter.photos[0].startsWith("data:")){
+      showToast("请用启动脚本打开完整版，或打开手机触控版保存明信片",4200);
+      return;
+    }
+    const previous=layerMode;
+    cancelReaderTimers();
+    setLayer("postcard");
+    window.WinterPostcard.open(selected,()=>{
+      setLayer(previous);
+      if(previous==="reader"){
+        readStatus();flip.focus({preventScroll:true});
+        if(!finished&&readSet.size===9)endDelay=setTimeout(finishReading,4100);
+      }
+    });
+  }
+  $("winterCard").onclick=$("makeCard").onclick=offerCard;
+  $("readPrev").onclick=()=>readPhoto(selected-1);
+  $("readNext").onclick=()=>readPhoto(selected+1);
+  $("gridReturn").onclick=leaveLayer;
+  $("penButton").onclick=()=>{setLayer("ink");clearPhotoCanvas();gridPainted=false;SnowPen.write()};
+  $("inkExit").onclick=leaveLayer;
+  let swipeStart=null;
+  reader.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".readerBar,.backGrid"))return;
+    stopSwipeClick=false;swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  reader.addEventListener("pointerup",e=>{
+    if(!swipeStart||swipeStart.id!==e.pointerId)return;
+    const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
+    if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)){
+      stopSwipeClick=true;
+      readPhoto(selected+(dx>0?-1:1));
+    }
+  });
+  reader.addEventListener("pointercancel",()=>swipeStart=null);
+  flip.onclick=e=>{if(!stopSwipeClick||e.detail===0)turnOver();stopSwipeClick=false;};
+  window.addEventListener("keydown",e=>{
+    if(!layerMode||layerMode==="postcard")return;
+    e.stopImmediatePropagation();
+    if(e.key==="Escape")leaveLayer();
+    if(layerMode==="reader"&&e.key==="ArrowLeft")readPhoto(selected-1);
+    if(layerMode==="reader"&&e.key==="ArrowRight")readPhoto(selected+1);
+  },true);
+  window.addEventListener("pointerup",e=>{
+    if(story.open||layerMode||album.phase!=="off"||app.mode==="loading"||isUiTarget(e.target)||e.button!==0)return;
+    const t=performance.now(),x=e.clientX,y=e.clientY;
+    const cx=app.openness>.22?app.sphere.x:view.cx,cy=app.openness>.22?app.sphere.y:view.cy;
+    if(Math.hypot(x-cx,y-cy)>Math.max(94,app.sphere.r*1.3))return;
+    if(lastTap&&t-lastTap.t<390&&Math.hypot(x-lastTap.x,y-lastTap.y)<50){
+      lastTap=null;
+      if(app.mode==="idle")startDemo();
+      startAlbum(t);
+    }else lastTap={x,y,t};
+  });
+  function checkReading(now){
+    layoutAlbum();
+    if(app.gesture!=="ok"){gestureSince=0;lastOK=-1}
+    if(layerMode==="reader"&&readerAuto&&app.gesture==="open"){
+      leaveLayer();return;
+    }
+    if(layerMode||!albumVisible()||app.gesture!=="ok"||app.photoFocusIndex<0||!app.hasHand)return;
+    if(lastOK!==app.photoFocusIndex){lastOK=app.photoFocusIndex;gestureSince=now;}
+    if(gestureSince&&now-gestureSince>840){gestureSince=0;readPhoto(lastOK,true)}
+  }
+
   const SCATTER_MOTION_MULTIPLIER = 9;
   const SPHERE_SPIN_SPEED = 0.90;
   const PHOTO_CLUSTER_SCALE = 1.35;
@@ -1941,6 +2180,11 @@
   function closeAlbum() {
     if (album.phase === "off") return;
     album.phase = "off";
+    cancelReaderTimers();
+    SnowPen.stop();
+    setLayer("");
+    gestureSince=0;lastOK=-1;
+    if(finished){readSet.clear();finished=false;selected=0}
     window.ChristmasWeather.setHeavy(false);
     treeCanvas.style.visibility = "";
     ctx.clearRect(0, 0, view.w, view.h);
@@ -1955,7 +2199,7 @@
     resetPhotoSelection();
     album.phase = "charge";
     album.since = now;
-    album.charge = reducedMotion ? 230 : lerp(760, 280, app.openness);
+    album.charge = reducedMotion ? 230 : mobileView ? lerp(520,185,app.openness) : lerp(760,280,app.openness);
   }
 
   function updateAlbum(now) {
@@ -2528,7 +2772,7 @@
   function buildParticles() {
     const area = view.w * view.h;
     const compact = view.w < 760 || area < 720000;
-    const foliageCount = compact ? 1900 : 2850;
+    const foliageCount = mobileView ? 1270 : compact ? 1900 : 2850;
     const lightCount = compact ? 112 : 168;
     const ornamentCount = compact ? 15 : 25;
     const dustCount = compact ? 66 : 114;
@@ -2729,16 +2973,17 @@
     view.w = window.innerWidth;
     view.h = window.innerHeight;
     const rawDpr = window.devicePixelRatio || 1;
-    let dpr = Math.min(rawDpr, 2);
+    let dpr = Math.min(rawDpr, mobileView ? 1.65 : 2);
     const pixelBudget = 3000000;
     if (view.w * view.h * dpr * dpr > pixelBudget) dpr = Math.sqrt(pixelBudget / (view.w * view.h));
     view.dpr = Math.max(1, dpr);
 
     for (const canvas of [treeCanvas, bgCanvas, photoCanvas]) {
-      canvas.width = Math.round(view.w * view.dpr);
-      canvas.height = Math.round(view.h * view.dpr);
+      const ratio = mobileView && canvas !== photoCanvas ? Math.min(view.dpr, canvas === bgCanvas ? 1 : 1.25) : view.dpr;
+      canvas.width = Math.round(view.w * ratio);
+      canvas.height = Math.round(view.h * ratio);
       const c = canvas.getContext("2d");
-      c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      c.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
 
     gridPainted = false;
@@ -2802,7 +3047,7 @@
         app.hand.x = targetX;
         app.hand.y = targetY;
       }
-      const rate = app.mode === "demo" ? 25 : 17;
+      const rate = app.mode === "demo" ? 25 : mobileView ? 26 : 17;
       const k = 1 - Math.exp(-rate * dt);
       const nextX = lerp(app.hand.x, targetX, k);
       const nextY = lerp(app.hand.y, targetY, k);
@@ -2835,7 +3080,7 @@
       app.sphere.r = sphereRadiusBase;
       app.sphere.ready = true;
     } else {
-      const follow = 1 - Math.exp(-16 * dt);
+      const follow = 1 - Math.exp(-(mobileView ? 23 : 16) * dt);
       app.sphere.x = lerp(app.sphere.x, sphereTargetX, follow);
       app.sphere.y = lerp(app.sphere.y, sphereTargetY, follow);
       app.sphere.r = lerp(app.sphere.r, sphereRadiusBase, 1 - Math.exp(-10 * dt));
@@ -2850,7 +3095,7 @@
     if (album.phase !== "off") desired = album.phase === "charge" ? 1 : 0;
     app.openTarget = desired;
 
-    const rate = desired > app.openness ? 3.85 : 4.7;
+    const rate = mobileView ? (desired > app.openness ? 5.6 : 6.4) : (desired > app.openness ? 3.85 : 4.7);
     app.openness += (desired - app.openness) * (1 - Math.exp(-rate * dt));
     if (Math.abs(desired - app.openness) < 0.0008) app.openness = desired;
 
@@ -3094,7 +3339,7 @@
       if (p.kind === "star" && open > 0.8) alpha *= 1.1;
       if (alpha < 0.006) continue;
 
-      let size = p.size * scale * p.depthScale;
+      let size = p.size * scale * p.depthScale * (mobileView && p.kind === "foliage" ? 1.17 : 1);
       if (p.kind === "light") size *= 0.9 + 0.1 * Math.sin(t * p.tw * 2.2 + p.phase) + mix * 0.13;
       if (p.kind === "ornament") size *= 0.98 + 0.02 * Math.sin(t * 1.2 + p.phase);
       if (p.kind === "star") size *= 0.9 + 0.1 * Math.sin(t * p.tw * 1.8 + p.phase);
@@ -3150,6 +3395,11 @@
       return;
     }
 
+    if (layerMode === "final" || layerMode === "postcard" || layerMode === "ink") {
+      if (layerMode !== "postcard") window.ChristmasWeather.frame(now);
+      requestAnimationFrame(frame);
+      return;
+    }
     if (app.mode === "camera" && app.hasHand && now - app.lastSeen > 440) {
       app.hasHand = false;
       app.gesture = "none";
@@ -3161,7 +3411,7 @@
     updateAlbum(now);
     updateAppHandState(dt, now);
 
-    if (!drawBackground.last || now - drawBackground.last > 48) {
+    if (!drawBackground.last || now - drawBackground.last > (mobileView?82:48)) {
       drawBackground.last = now;
       drawBackground(now);
     }
@@ -3175,7 +3425,8 @@
       drawTree(now);
     }
     window.ChristmasWeather.frame(now);
-    drawPhotoCloud(now, dt);
+    if (!layerMode) drawPhotoCloud(now,dt);
+    checkReading(now);
     syncUI(now);
     requestAnimationFrame(frame);
   }
@@ -3620,7 +3871,7 @@
       closeStory("escape");
       return;
     }
-    if (!story.open && !typingTarget && !event.ctrlKey && !event.metaKey && !event.altKey && (event.key === "o" || event.key === "O")) {
+    if (!story.open && !layerMode && !typingTarget && !event.ctrlKey && !event.metaKey && !event.altKey && (event.key === "o" || event.key === "O")) {
       event.preventDefault();
       openStory("keyboard");
     }
@@ -3766,9 +4017,9 @@
 
   // ─────────────────────────────────────────────────────────────
   const CAMERA_BASE_VIDEO = {
-    width: { ideal: 640 },
-    height: { ideal: 480 },
-    frameRate: { ideal: 24, max: 30 }
+    width: { ideal: mobileView ? 480 : 640 },
+    height: { ideal: mobileView ? 360 : 480 },
+    frameRate: { ideal: 30, max: 30 }
   };
   const CAMERA_DEVICE_KEY = "evergreen.cameraDeviceId";
   const CAMERA_FRAME_TIMEOUT = 3200;
@@ -4034,6 +4285,8 @@
 
     try {
       
+      const warming = ensureHandsLibrary();
+      warming.catch(()=>{});
       await openCameraStream();
       if (token !== app.camera.token) {
         releaseCameraMedia();
@@ -4044,7 +4297,7 @@
       lastUiKey = "";
       syncUI(performance.now());
 
-      await withTimeout(ensureHandsLibrary(), 45000, "vision-init-timeout");
+      await withTimeout(warming, 45000, "vision-init-timeout");
       if (token !== app.camera.token) {
         releaseCameraMedia();
         return;
@@ -4189,11 +4442,15 @@
       if (!running()) return;
       const detector = cam.hands;
       const time = metadata?.mediaTime ?? camVideo.currentTime;
-      const interval = detector?.threaded ? 30 : 60;
-      if (!detector || cam.busy || document.hidden || camVideo.readyState < 2 ||
+      const interval = detector?.threaded ? 16 : 56;
+      if (!detector || document.hidden || camVideo.readyState < 2 ||
+          (layerMode && !(layerMode==="reader" && readerAuto)) ||
           time === cam.lastVideoTime || now - lastSent < interval) return next();
+      if (cam.busy) {cam.fresh = true;return next()}
       cam.lastVideoTime = time;
       cam.busy = true;
+      cam.fresh = false;
+      if(detector.threaded)next();
       lastSent = now;
       cam.sendStarted++;
       cam.lastSendAt = performance.now();
@@ -4207,6 +4464,8 @@
       } catch (error) {
         if (!running()) return;
         if (detector.threaded) {
+          if(cam.videoCallback!=null)camVideo.cancelVideoFrameCallback?.(cam.videoCallback);
+          cancelAnimationFrame(cam.detectRaf);
           detector.close();
           cam.useMainThread = true;
           cam.hands = null;
@@ -4228,7 +4487,7 @@
       } finally {
         cam.busy = false;
       }
-      next();
+      if(!detector.threaded) next();
     }
     next();
   }
@@ -4305,6 +4564,7 @@
   }
 
   function updateGestureFromLandmarks(hands, now) {
+    if (layerMode && !(layerMode==="reader" && readerAuto)) return;
     const gestures = hands.map(hand => analyseHand(hand).gesture);
     const candidate = gestures.length === 2 && gestures.every(g => g === "open") ? "double" : gestures[0];
     const cam = app.camera;
@@ -4321,8 +4581,8 @@
       }
       if (
         app.gesture !== candidate &&
-        cam.candidateFrames >= 3 &&
-        now - cam.candidateSince > (candidate === "double" ? 140 : 55)
+        cam.candidateFrames >= (mobileView && candidate!=="peace" ? 2 : 3) &&
+        now - cam.candidateSince >= (candidate === "double" ? (mobileView ? 72 : 120) : (mobileView ? 23 : 50))
       ) {
         app.gesture = candidate;
         app.lastGestureAt = now;
@@ -4399,7 +4659,7 @@
     const ch = rect.height;
     const vw = camVideo.videoWidth || 4;
     const vh = camVideo.videoHeight || 3;
-    const videoScale = Math.max(cw / vw, ch / vh);
+    const videoScale = mobileView ? Math.min(cw/vw, ch/vh) : Math.max(cw / vw, ch / vh);
     const dw = vw * videoScale;
     const dh = vh * videoScale;
     const ox = (cw - dw) / 2;
@@ -4501,7 +4761,7 @@
   }
   albumBtn.addEventListener("click", toggleAlbum);
   window.addEventListener("keydown", event => {
-    if (story.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (layerMode || story.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.code === "KeyB" && app.mode === "demo") toggleAlbum();
     if (event.key === "Escape" && album.phase !== "off") closeAlbum();
   });
@@ -4532,11 +4792,11 @@
   }, { passive: true });
 
   function isUiTarget(target) {
-    return !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather");
+    return !!layerMode || !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather, #winterReader, #tileButtons, #winterDock, #inkExit, #snowPen, dialog");
   }
 
   window.addEventListener("pointerdown", (event) => {
-    if (app.mode !== "demo") return;
+    if (app.mode !== "demo" || album.phase !== "off" || layerMode) return;
     if (event.button !== undefined && event.button !== 0 && event.pointerType === "mouse") return;
     if (isUiTarget(event.target)) return;
     app.demo.down = true;
@@ -4631,6 +4891,8 @@
       return {
         mode: app.mode,
         album: album.phase,
+        reading: layerMode,
+        readCount: readSet.size,
         openness: Number(app.openness.toFixed(3)),
         gesture: app.gesture,
         handVisible: app.hand.visible,
@@ -4707,6 +4969,7 @@
   // ─────────────────────────────────────────────────────────────
   
   // ─────────────────────────────────────────────────────────────
+  if(mobileView)camVideo.style.objectFit="contain";
   window.ChristmasWeather.mount();
   cameraBtn.title = "单掌成球，双掌张开看九宫格，握拳收起";
   initSprites();

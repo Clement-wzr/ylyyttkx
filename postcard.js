@@ -1,0 +1,59 @@
+(() => {
+  const d=document.createElement("dialog");d.id="postcard";
+  d.innerHTML=`<style>
+  #postcard{position:fixed;inset:0;width:min(440px,95vw);max-height:97dvh;overflow:auto;background:#08182b;color:white;padding:14px 18px 17px;border:1px solid #a8caff66;border-radius:14px;touch-action:pan-y;text-align:center;font:14px var(--sans);box-shadow:0 14px 60px #0008}
+  #postcard::backdrop{background:#010919d9}
+  #postcard .pcTop{display:flex;align-items:center;justify-content:space-between;letter-spacing:.1em}
+  #postcard button,#postcard a,#postcard select{border:1px solid #9abbd857;border-radius:10px;background:#112846;color:white;text-decoration:none;cursor:pointer;font:13px var(--sans);padding:9px;min-width:36px}
+  #postcard #pcPicture{display:block;margin:10px auto;max-width:100%;height:min(52vh,116vw);aspect-ratio:3/4;object-fit:contain;user-select:auto;-webkit-touch-callout:default;touch-action:auto}
+  #postcard select{display:block;width:100%;margin:9px auto}
+  #postcard a{display:block;background:#ffe2ab;color:#3b2608;font-size:14px}
+  #postcard small{font-size:11px;color:#ccdcf0;margin:8px 0 0;display:block}
+  #postcard .pcNav{display:flex;align-items:center;justify-content:space-between}
+  </style><div class="pcTop"><span>冬日明信片</span><button id="pcClose" aria-label="关闭">×</button></div>
+  <img alt="明信片预览" id="pcPicture"><div class="pcNav"><button aria-label="上一张" id="pcPrev">‹</button><span id="pcNumber"></span><button aria-label="下一张" id="pcNext">›</button></div>
+  <select id="pcWish" aria-label="选择祝福"></select><a id="pcDownload" download="圣诞明信片.png">保存明信片</a><small>也可长按上方图片保存</small>`;
+  document.body.append(d);
+  const get=id=>d.querySelector("#"+id), sel=get("pcWish"), pic=get("pcPicture"),save=get("pcDownload");
+  const sheet=document.createElement("canvas");sheet.width=1080;sheet.height=1440;
+  const c=sheet.getContext("2d");
+  let index=0,callback,seq=0;
+  function label(text,x,y,font,color){
+    c.font=font;c.textBaseline="middle";c.textAlign="center";c.fillStyle=color;c.fillText(text,x,y,925);
+  }
+  async function refresh(){
+    const ticket=++seq, img=new Image();
+    get("pcNumber").textContent="照片 "+(index+1)+" / 9";
+    save.removeAttribute("href");save.textContent="正在准备…";
+    img.src=WINTER.photos[index];
+    try{
+      await img.decode();
+      if(ticket!==seq||!d.open)return;
+      const sky=c.createLinearGradient(0,0,0,1440);sky.addColorStop(0,"#07172f");sky.addColorStop(.55,"#234767");sky.addColorStop(1,"#06162f");
+      c.fillStyle=sky;c.fillRect(0,0,1080,1440);
+      for(let i=0;i<520;i++){
+        const x=(i*557.27)%1080,y=(i*i*11.255)%1440;
+        c.fillStyle="rgba(218,239,255,"+(.19+i%5*.1)+")";c.beginPath();c.arc(x,y,1+i%4*.65,0,Math.PI*2);c.fill();
+      }
+      c.strokeStyle="#dab985";c.lineWidth=2;c.strokeRect(36,36,1008,1368);
+      label("Merry Christmas",540,121,"italic 76px Georgia,serif","#ffe2b2");
+      const k=Math.min(870/img.naturalWidth,860/img.naturalHeight);
+      const w=img.naturalWidth*k,h=img.naturalHeight*k;
+      const x=(1080-w)/2,y=630-h/2;
+      c.save();c.shadowBlur=42;c.shadowColor="#0008";c.fillStyle="#fff6e8";c.fillRect(x-18,y-18,w+36,h+36);c.restore();
+      c.drawImage(img,x,y,w,h);
+      const lines=WINTER.notes[+sel.value].split("\n");
+      lines.forEach((line,i)=>label(line,540,1195+(i-(lines.length-1)*.5)*68,'48px "KaiTi","Songti SC",serif',"#fff8e4"));
+      const when=new Date();
+      const date=[when.getFullYear(),when.getMonth()+1,when.getDate()].map(k=>String(k).padStart(2,"0")).join("  ·  ");
+      label("✦     "+date+"     ✦",540,1340,"30px Georgia,serif","#e9cb96");
+      pic.src=sheet.toDataURL("image/png");save.href=pic.src;save.textContent="保存明信片";
+    }catch{save.textContent="无法读取照片，请检查照片文件"}
+  }
+  function change(delta){index=(index+delta+9)%9;refresh()}
+  get("pcPrev").onclick=()=>change(-1);get("pcNext").onclick=()=>change(1);
+  get("pcClose").onclick=()=>d.close();sel.onchange=refresh;
+  d.onclose=()=>{++seq;pic.removeAttribute("src");save.removeAttribute("href");const done=callback;callback=null;done?.()};
+  for(const event of ["pointerdown","pointerup","click","keydown","keyup"])d.addEventListener(event,e=>e.stopPropagation());
+  window.WinterPostcard={open(i,done){index=i;callback=done;sel.replaceChildren(...WINTER.notes.map((t,j)=>new Option(t.replace(/\n/g," "),j)));sel.value=i;d.showModal();refresh()}};
+})();
