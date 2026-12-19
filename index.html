@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#030817" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307142b'/%3E%3Cpath d='M16 5.5c.7 6.7 2.3 8.3 9 9-6.7.7-8.3 2.3-9 9-.7-6.7-2.3-8.3-9-9 6.7-.7 8.3-2.3 9-9Z' fill='%238ec4ff'/%3E%3C/svg%3E" />
 <title>圣诞树 · 大雪祝福版</title>
-<meta name="description" content="电脑端握拳显示圣诞快乐，单掌张开化为光球，双掌张开让粒子绽放，九张照片在大雪中排成九宫格。点开雪中的福袋，收下圣诞祝福。" />
+  <meta name="description" content="电脑端 V 手势显示圣诞快乐，握拳收起照片回到圣诞树。单掌张开化为光球，双掌张开让粒子绽放，九张照片在大雪中排成九宫格。" />
 
 <style>
   :root {
@@ -1318,7 +1318,7 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden}
 
 html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
 
-#fistBlessing{
+  #fistBlessing{
  position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;
  color:#fff1c1;pointer-events:none;white-space:nowrap;
  font:800 clamp(52px,13vw,112px)/1.1 "Microsoft YaHei","PingFang SC","SimHei",sans-serif;
@@ -1424,11 +1424,10 @@ body.blessingMode #starTouch,body.blessingMode #playDock{display:none!important}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div id="fistBlessing" aria-live="polite" hidden>
     <span>圣诞快乐</span>
-    <button id="blessingBack" type="button">返回圣诞树</button>
   </div>
 
   
-  <section class="story" id="story" role="dialog" aria-modal="true" aria-label="来自王泽瑞的一封信" aria-describedby="storyA11y" aria-hidden="true" tabindex="-1">
+  <section class="story" id="story" role="dialog" aria-modal="true" aria-label="圣诞快乐" aria-describedby="storyA11y" aria-hidden="true" tabindex="-1">
     <canvas id="storyCanvas" class="story-canvas" aria-hidden="true"></canvas>
     <div class="story-grain" aria-hidden="true"></div>
     <div class="story-frame" aria-hidden="true">
@@ -1436,7 +1435,7 @@ body.blessingMode #starTouch,body.blessingMode #playDock{display:none!important}
       <i class="story-corner bl"></i><i class="story-corner br"></i>
     </div>
     <div class="story-brand" aria-hidden="true">
-      <span>冬夜来信</span><i></i><span>A LETTER</span>
+      <span>圣诞快乐</span><i></i><span>MERRY CHRISTMAS</span>
     </div>
     <button class="story-close" id="storyClose" type="button" aria-label="返回圣诞树">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
@@ -1451,25 +1450,25 @@ body.blessingMode #starTouch,body.blessingMode #playDock{display:none!important}
           <span class="letter-mark-star">✦</span>
           <span class="letter-mark-line"></span>
         </div>
-        <div class="letter-kicker" aria-hidden="true">冬夜来信 · A LETTER FOR YOU</div>
+        <div class="letter-kicker" aria-hidden="true">圣诞快乐 · MERRY CHRISTMAS</div>
         <div class="letter-lines" id="storyLines" aria-hidden="true"></div>
         <div class="letter-sign" id="storySign">
           <div class="letter-seal" aria-hidden="true"><span>WZR</span></div>
-          <div class="letter-sign-text">王泽瑞<small>河北外国语学院 · 计算机学院</small></div>
+          <div class="letter-sign-text">圣诞快乐<small>MERRY CHRISTMAS</small></div>
         </div>
         <div class="letter-footnote" aria-hidden="true">WRITTEN IN THE WINTER OF 2026</div>
       </div>
     </section>
 
-    <section class="story-page story-page--blessing" id="storyBlessPage" aria-label="写给你的祝福">
+    <section class="story-page story-page--blessing" id="storyBlessPage" aria-label="圣诞快乐">
       <div class="bless-aura" aria-hidden="true"></div>
       <div class="bless-shell">
         <div class="bless-kicker" aria-hidden="true">
-          <span class="num">02</span><i></i><span>写给你的祝福</span>
+          <span class="num">02</span><i></i><span>圣诞快乐</span>
         </div>
         <div class="bless-title" id="storyBlessLines" aria-hidden="true"></div>
         <div class="bless-foot" id="storyBlessFoot">
-          <p class="bless-sign">王泽瑞 <span>敬上</span></p>
+          <p class="bless-sign">MERRY CHRISTMAS</p>
           <button class="story-return" id="storyReturn" type="button">
             <span>回到圣诞树</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1492,7 +1491,7 @@ body.blessingMode #starTouch,body.blessingMode #playDock{display:none!important}
   <div id="winterDock" hidden>
     <button id="penButton" type="button">✧　雪中写字</button>
     <button id="winterCard" type="button">制作明信片</button>
-    <button id="touchFist" type="button">握拳祝福</button>
+    <button id="touchFist" type="button">返回圣诞树</button>
   </div>
   <div id="playDock">
     <small id="easyHint">双击树看照片　·　长按星星许愿</small>
@@ -1981,7 +1980,7 @@ window.addEventListener("DOMContentLoaded", () => {
     finished=true;
     readerAuto=false;
     setLayer("");
-    showToast(mobileView?"九张都读完了，点「握拳祝福」看雪中的圣诞快乐":"九张都读完了，握拳看雪中的圣诞快乐",4200);
+    showToast(mobileView?"九张都读完了，点「返回圣诞树」继续欣赏":"九张都读完了，握拳回到圣诞树",4200);
   }
   function readStatus(){
     progressText.textContent=flip.classList.contains("reversed") ?
@@ -2049,7 +2048,8 @@ window.addEventListener("DOMContentLoaded", () => {
   $("gridReturn").onclick=leaveLayer;
   $("penButton").onclick=()=>{setLayer("ink");clearPhotoCanvas();gridPainted=false;SnowPen.write()};
   $("inkExit").onclick=leaveLayer;
-  $("touchFist").onclick=()=>{closeAlbum();showFistBlessing()};
+  $("touchFist").textContent="返回圣诞树";
+  $("touchFist").onclick=()=>{closeAlbum();hideFistBlessing()};
   for (const btn of [$("inkClear"), $("inkCard"), $("inkExit"), $("gridReturn"), $("readNext"), $("readPrev"), $("makeCard")]) {
     btn.addEventListener("touchend",e=>{
       if(!e.cancelable||e.changedTouches.length!==1)return;
@@ -2118,9 +2118,11 @@ window.addEventListener("DOMContentLoaded", () => {
   const PHOTO_CLUSTER_SCALE = 1.35;
   const photoCards = [];
   const fistBlessing=$("fistBlessing");
-  let blessingActive=false,fullPhotoClock=0;
+  let blessingActive=false,fullPhotoClock=0,blessingTimer=0;
   function hideFistBlessing(){
+    clearTimeout(blessingTimer);
     blessingActive=false;
+    fistBlessing.classList.remove("show");
     fistBlessing.hidden=true;
     document.body.classList.remove("blessingMode");
     if(album.phase==="off")window.ChristmasWeather.setHeavy(false);
@@ -2128,17 +2130,21 @@ window.addEventListener("DOMContentLoaded", () => {
     drawTree.last=0;lastUiKey="";dockKey="";
   }
   function showFistBlessing(){
+    closeAlbum();
     blessingActive=true;
     cancelReaderTimers();SnowPen.stop();setLayer("");
     clearPhotoCanvas();
     clearTimeout(toastTimer);toast.classList.remove("show");
-    treeCanvas.style.visibility="hidden";
     fistBlessing.hidden=false;
+    fistBlessing.classList.remove("show");
+    void fistBlessing.offsetWidth;
+    fistBlessing.classList.add("show");
     document.body.classList.add("blessingMode");
     window.ChristmasWeather.setHeavy(true);
     lastUiKey="";dockKey="";
+    clearTimeout(blessingTimer);
+    blessingTimer=setTimeout(hideFistBlessing,3450);
   }
-  $("blessingBack").onclick=hideFistBlessing;
 
   // ─────────────────────────────────────────────────────────────
   
@@ -3516,7 +3522,7 @@ window.addEventListener("DOMContentLoaded", () => {
       !story.open
     ) {
       app.peaceSince = 0;
-      openStory("peace");
+      showFistBlessing();
     }
   }
 
@@ -3984,13 +3990,13 @@ window.addEventListener("DOMContentLoaded", () => {
       } else if (albumVisible() && app.gesture !== "ok") {
         camMeta = "九宫格 · 握拳收起";
       } else if (app.gesture === "peace") {
-        camMeta = "比耶 · 打开来信";
+        camMeta = "V 手势 · 圣诞快乐";
       } else if (app.gesture === "ok") {
         camMeta = photoFocused ? "OK · 照片放大" : "OK · 准星选取";
       } else if (app.gesture === "open") {
         camMeta = isWaving ? "挥手 · 随行" : "张开 · 光球环绕";
       } else if (app.gesture === "fist") {
-        camMeta = "握拳 · 圣诞快乐";
+        camMeta = "握拳 · 收回圣诞树";
       } else {
         camMeta = "调整手势";
       }
@@ -4031,28 +4037,20 @@ window.addEventListener("DOMContentLoaded", () => {
     if (albumBtn.getAttribute("aria-pressed") !== String(inAlbum)) {
       albumBtn.setAttribute("aria-pressed", String(inAlbum));
       albumBtn.classList.toggle("active", inAlbum);
-      albumLabel.textContent = inAlbum ? "握拳祝福" : "展开照片";
+      albumLabel.textContent = inAlbum ? "返回圣诞树" : "展开照片";
     }
   }
 
   // ─────────────────────────────────────────────────────────────
   
   // ─────────────────────────────────────────────────────────────
-  const STORY_TEXT_EXPECTED = "你好使用者我是河北外国语学院计算机学院26级软件工程学生王泽瑞非常感谢你看到这句话对看到这句话的人我将会祝福你们天天开心期末必过";
+  const STORY_TEXT_EXPECTED = "圣诞快乐";
 
   const STORY_MAIN_SPECS = [
-    { className: "greeting", segments: [{ text: "你好使用者" }] },
-    { className: "accent-line", segments: [{ text: "我是" }, { text: "河北外国语学院计算机学院", className: "accent" }] },
-    { segments: [{ text: "26级软件工程学生" }, { text: "王泽瑞", className: "name" }] },
-    { segments: [{ text: "非常感谢你看到这句话", className: "soft" }] },
-    { segments: [{ text: "对看到这句话的人" }] },
-    { segments: [{ text: "我将会祝福你们" }] }
+    { className: "greeting", segments: [{ text: "圣诞快乐" }] }
   ];
 
-  const STORY_BLESS_SPECS = [
-    { segments: [{ text: "天天开心" }] },
-    { segments: [{ text: "期末必过" }] }
-  ];
+  const STORY_BLESS_SPECS = [];
 
   function storySpecsText(specs) {
     return specs.map((line) => line.segments.map((segment) => segment.text).join("")).join("");
@@ -4260,44 +4258,8 @@ window.addEventListener("DOMContentLoaded", () => {
     toast.classList.remove("show");
   }
 
-  function openStory(source = "key") {
-    if (story.open) return;
-    story.runId++;
-    clearStoryTimers();
-    story.open = true;
-    resizeStoryCanvas();
-    story.page = 0;
-    story.chars = [];
-    story.cursorEl = null;
-    const activeBeforeStory = document.activeElement;
-    story.previousFocus = activeBeforeStory && !storyEl.contains(activeBeforeStory) ? activeBeforeStory : cameraBtn;
-    story.pageStartedAt = performance.now();
-    stopEverythingForStory();
-
-    storyEl.classList.remove("is-open", "is-blessing", "is-turning");
-    storyLetterPage.classList.remove("is-leaving");
-    storyLetterPage.classList.add("is-active");
-    storyBlessPage.classList.remove("is-active");
-    storyBlessFoot.classList.remove("is-visible");
-    storySign.classList.remove("is-visible");
-    storyLines.textContent = "";
-    storyBlessLines.textContent = "";
-    storyA11y.textContent = STORY_TEXT_EXPECTED;
-    storyEl.setAttribute("aria-hidden", "false");
-    storyEl.setAttribute("aria-describedby", "storyA11y");
-    document.body.classList.add("story-open");
-    document.querySelectorAll(".topbar, .camera-card").forEach((el) => { el.inert = true; });
-
-    void storyEl.offsetWidth;
-    storyEl.classList.add("is-open");
-    storyLater(() => {
-      storyEl.focus({ preventScroll: true });
-    }, 500);
-    storyLater(() => {
-      story.page = 1;
-      story.pageStartedAt = performance.now();
-      startLetterTyping();
-    }, 780);
+  function openStory() {
+    showFistBlessing();
   }
 
   function transitionToBlessingPage() {
@@ -4454,7 +4416,7 @@ window.addEventListener("DOMContentLoaded", () => {
           pending = null;
         }
       };
-      timer = setTimeout(() => fail(new Error("worker-init-timeout")), 53000);
+      timer = setTimeout(() => fail(new Error("worker-init-timeout")), 25000);
       worker.postMessage({init:true, wasmRoot, options});
     });
   }
@@ -4462,6 +4424,7 @@ window.addEventListener("DOMContentLoaded", () => {
   async function ensureHandsLibrary() {
     if (app.camera.hands) return app.camera.hands;
     if (app.camera.libPromise) return app.camera.libPromise;
+    const initToken = app.camera.token;
 
     app.camera.libPromise = (async () => {
       if (!/^https?:$/.test(window.location.protocol)) {
@@ -4481,24 +4444,22 @@ window.addEventListener("DOMContentLoaded", () => {
         minHandDetectionConfidence: .56, minHandPresenceConfidence: .52,
         minTrackingConfidence: .5
       };
-      if (!app.camera.useMainThread && window.Worker && window.OffscreenCanvas &&
-          (window.VideoFrame || window.createImageBitmap)) {
-        try {
-          app.camera.hands = await createHandWorker(options, wasmRoot);
-          app.camera.libBase = "local worker";
-          return app.camera.hands;
-        } catch (error) {
-          console.warn("切换到兼容模式", error);
-          app.camera.useMainThread = true;
-        }
+      if (!window.Worker || !(window.VideoFrame || window.createImageBitmap)) {
+        throw new Error("vision-worker-unsupported");
       }
-      const vision = await import(bundleUrl);
-      if (!vision?.FilesetResolver || !vision.HandLandmarker) throw new Error("vision-bundle-invalid");
-      const fileset = await vision.FilesetResolver.forVisionTasks(wasmRoot);
-      const landmarker = await vision.HandLandmarker.createFromOptions(fileset, options);
-      app.camera.hands = landmarker;
-      app.camera.libBase = "local vendor";
-      return landmarker;
+      try {
+        const hands = await createHandWorker(options, wasmRoot);
+        if (initToken !== app.camera.token) {
+          hands.close?.();
+          throw new Error("cancelled");
+        }
+        app.camera.hands = hands;
+        app.camera.libBase = "local worker";
+        return app.camera.hands;
+      } catch (error) {
+        console.warn("手势工作线程初始化失败", error);
+        throw new Error("vision-worker-init-failed");
+      }
     })().catch((err) => {
       app.camera.libPromise = null;
       throw err;
@@ -4533,6 +4494,8 @@ window.addEventListener("DOMContentLoaded", () => {
   };
   const CAMERA_DEVICE_KEY = "evergreen.cameraDeviceId";
   const CAMERA_FRAME_TIMEOUT = 3200;
+  const CAMERA_OPEN_TIMEOUT = 30000;
+  const VISION_INIT_TIMEOUT = 28000;
 
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -4801,10 +4764,10 @@ window.addEventListener("DOMContentLoaded", () => {
 
     try {
       
-      await openCameraStream(token);
+      await withTimeout(openCameraStream(token), CAMERA_OPEN_TIMEOUT, "camera-open-timeout");
       if(token!==app.camera.token)return;
       updateCameraPreviewSize();
-      await withTimeout(app.camera.warm,65000,"vision-init-timeout");
+      await withTimeout(app.camera.warm,VISION_INIT_TIMEOUT,"vision-init-timeout");
       if(token!==app.camera.token)return;
       app.mode = "camera";
       app.hasResults = false;
@@ -4824,6 +4787,7 @@ window.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       console.warn("[EVERGREEN] camera start failed", err);
       if (token !== app.camera.token) return;
+      app.camera.token++;
       releaseCameraMedia();
       app.mode = "idle";
       lastUiKey = "";
@@ -4864,6 +4828,10 @@ window.addEventListener("DOMContentLoaded", () => {
         message = "手势引擎启动超时，已切换到演示模式。可以稍后重试。";
         tip = "";
         showPicker = false;
+      } else if (rawMsg === "camera-open-timeout") {
+        message = "摄像头启动或权限响应超时，已切换到演示模式。可以稍后重试。";
+        tip = "确认浏览器已允许摄像头，并检查摄像头是否被其他程序占用。";
+        showPicker = true;
       } else if (rawMsg.indexOf("vision-") === 0 || rawMsg.indexOf("local-") === 0) {
         message = "手势引擎初始化失败，已切换到演示模式。";
         tip = "";
@@ -4971,23 +4939,11 @@ window.addEventListener("DOMContentLoaded", () => {
         onHandsResults(result);
       } catch (error) {
         if (!running()) return;
-        if (detector.threaded) {
-          if(cam.videoCallback!=null)camVideo.cancelVideoFrameCallback?.(cam.videoCallback);
-          cancelAnimationFrame(cam.detectRaf);
-          detector.close();
-          cam.useMainThread = true;
-          cam.hands = null;
-          cam.libPromise = null;
-          try {
-            await ensureHandsLibrary();
-            if (running()) next();
-            return;
-          } catch (retryError) {
-            error = retryError;
-          }
-        }
         if (!running()) return;
         cam.lastError = String(error?.stack || error);
+        try { detector.close?.(); } catch (closeError) {}
+        cam.hands = null;
+        cam.libPromise = null;
         stopCamera();
         showToast("手势引擎运行异常 · 已切换到演示模式", 5200, true);
         if (!story.open) startDemo();
@@ -5098,7 +5054,7 @@ window.addEventListener("DOMContentLoaded", () => {
           startAlbum(now);
         } else if (candidate === "fist") {
           closeAlbum();
-          showFistBlessing(now);
+          if (blessingActive) hideFistBlessing();
         } else if (candidate === "open") {
           if(blessingActive)hideFistBlessing();
           app.waveUntil = now + 150;
@@ -5267,7 +5223,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function toggleAlbum() {
-    if (album.phase !== "off"){closeAlbum();showFistBlessing()}
+    if (album.phase !== "off") closeAlbum();
     else if (app.mode === "demo") startAlbum(performance.now());
   }
   albumBtn.addEventListener("click", toggleAlbum);
