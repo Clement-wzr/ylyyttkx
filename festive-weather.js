@@ -291,7 +291,7 @@
     const period = (storm ? 663 : 527) + (near ? 114 : 0);
     const w = width + margin * 2;
     const h = height + period;
-    const scale = Math.min(devicePixelRatio || 1, width < 650 ? 1.35 : 1, 2200 / w, 2350 / h);
+    const scale = Math.min(devicePixelRatio || 1, width < 650 ? 1 : 1, 2200 / w, 2350 / h);
     const repeat = Math.max(1, Math.round(period * scale));
     const dpr = repeat / period;
     canvas.width = Math.ceil(w * dpr);
@@ -300,7 +300,7 @@
     canvas.style.height = canvas.height / dpr + 'px';
     const c = canvas.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const density = storm ? (near ? 4000 : 1420) : (near ? 15700 : 8050);
+    const density = storm ? (near ? 2550 : 900) : (near ? 15700 : 8050);
     const count = Math.min(1820, Math.ceil(w * period / density * (width < 650 ? 1.28 : 1)));
     for (let i = 0; i < count; ++i) {
       const x = random(0, w), y = random(0, period);
@@ -475,7 +475,11 @@
     }
 
     resize();
-    window.addEventListener('resize', resize, { passive: true });
+    let resizeTimer=0;
+    window.addEventListener('resize',()=>{
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(resize,125);
+    },{passive:true});
     const resetBags = () => {
       for (const b of bags) {
         b.hover = b.pressed = b.focused = false;

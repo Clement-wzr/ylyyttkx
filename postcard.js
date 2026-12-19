@@ -21,7 +21,7 @@
   <select id="pcWish" aria-label="选择祝福"></select><div class="pcActions"><button id="pcSign">手写签名</button><button id="pcErase" hidden>清空</button><button id="pcShare" hidden>分享</button></div><div id="pcSignArea" hidden><canvas id="pcPen" width="900" height="300"></canvas></div><a id="pcDownload" download="圣诞明信片.png">保存明信片</a><small>也可长按上方图片保存</small>`;
   document.body.append(d);
   const get=id=>d.querySelector("#"+id), sel=get("pcWish"), pic=get("pcPicture"),save=get("pcDownload");
-  const sheet=document.createElement("canvas");sheet.width=1080;sheet.height=1440;
+  const sheet=document.createElement("canvas");sheet.width=sheet.height=1;
   const c=sheet.getContext("2d");
   let index=0,callback,seq=0;
   const pad=get("pcPen"), pen=pad.getContext("2d"), area=get("pcSignArea");
@@ -50,12 +50,25 @@
   async function refresh(){
     const ticket=++seq, img=new Image();
     get("pcNumber").textContent="照片 "+(index+1)+" / 9";
+    if(pic.dataset.photoIndex!==String(index)||!pic.getAttribute("src")){
+      if(pic.src.startsWith("blob:"))URL.revokeObjectURL(pic.src);
+      pic.src=WINTER.previews[index];
+      pic.dataset.photoIndex=String(index);
+    }
     blob=null;share.hidden=true;
     save.removeAttribute("href");save.textContent="正在准备…";
-    img.src=WINTER.photos[index];
+    const photoIndex=index;
+    img.decoding="async";
+    const read=src=>new Promise((resolve,reject)=>{
+      img.onload=()=>{if(typeof img.decode==="function")img.decode().then(resolve,reject);else resolve()};
+      img.onerror=reject;
+      img.src=src;
+    });
     try{
-      await img.decode();
+      try{await Promise.race([read(WINTER.photos[photoIndex]),new Promise((_,reject)=>setTimeout(reject,2200))])}
+      catch{await read(WINTER.previews[photoIndex])}
       if(ticket!==seq||!d.open)return;
+      if(sheet.width!==1080){sheet.width=1080;sheet.height=1440}
       const sky=c.createLinearGradient(0,0,0,1440);sky.addColorStop(0,"#07172f");sky.addColorStop(.55,"#234767");sky.addColorStop(1,"#06162f");
       c.fillStyle=sky;c.fillRect(0,0,1080,1440);
       for(let i=0;i<520;i++){
@@ -83,13 +96,13 @@
       if(pic.src.startsWith('blob:'))URL.revokeObjectURL(pic.src);
       pic.src=URL.createObjectURL(png);blob=png;save.href=pic.src;save.textContent="保存明信片";
       share.hidden=!(navigator.share&&navigator.canShare?.({files:[new File([png],"圣诞明信片.png",{type:"image/png"})]}));
-    }catch{save.textContent="无法读取照片，请检查照片文件"}
+    }catch{if(ticket===seq&&d.open)save.textContent="无法读取照片，请重试"}
   }
   function change(delta){index=(index+delta+9)%9;refresh()}
   get("pcPrev").onclick=()=>change(-1);get("pcNext").onclick=()=>change(1);
   get("pcClose").onclick=()=>d.close();
   get("pcClose").addEventListener("touchend",e=>{if(e.cancelable){e.preventDefault();d.close()}},{passive:false});sel.onchange=refresh;
-  d.onclose=()=>{++seq;if(pic.src.startsWith("blob:"))URL.revokeObjectURL(pic.src);blob=null;pic.removeAttribute("src");save.removeAttribute("href");const done=callback;callback=null;done?.()};
+  d.onclose=()=>{++seq;sheet.width=sheet.height=1;if(pic.src.startsWith("blob:"))URL.revokeObjectURL(pic.src);blob=null;pic.removeAttribute("src");save.removeAttribute("href");const done=callback;callback=null;done?.()};
   for(const event of ["pointerdown","pointerup","click","keydown","keyup"])d.addEventListener(event,e=>e.stopPropagation());
   window.WinterPostcard={open(i,done){index=i;callback=done;area.hidden=true;get("pcErase").hidden=true;get("pcSign").textContent="手写签名";
     if(window.snowSignature?.length){
