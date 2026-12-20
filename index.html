@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="app-version" content="20261217-smooth-v4" />
+<meta name="app-version" content="20261217-smooth-v7" />
 <meta name="theme-color" content="#030817" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307142b'/%3E%3Cpath d='M16 5.5c.7 6.7 2.3 8.3 9 9-6.7.7-8.3 2.3-9 9-.7-6.7-2.3-8.3-9-9 6.7-.7 8.3-2.3 9-9Z' fill='%238ec4ff'/%3E%3C/svg%3E" />
-<title>圣诞树 · 大雪流畅版</title>
+<title>圣诞树 · 极光之夜</title>
   <meta name="description" content="电脑端手势控制圣诞树和九张照片。单掌张开化为光球，双掌张开让粒子绽放，握拳收回照片。" />
 
 <style>
@@ -1318,18 +1318,21 @@ body:has(#winterReader:not([hidden])) .topbar{visibility:hidden}
 
 html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
 
-#fistBlessing{display:none!important}
+
 #winterDock{gap:7px}
 #winterDock button{font-size:12px;padding-inline:12px}
 #touchFist{color:#ffe3a7!important}
 @media(max-width:350px){#winterDock button{font-size:11px;padding-inline:9px}}
 
 
-#fistBlessing{display:none!important}
 
+
+body.opening :is(.topbar,#playDock,#winterDock,#starTouch,.camera-card,#snowMenu,.toast){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.camera-card:not(.failed) .cam-tools-row{display:none}
 </style>
+<link rel="stylesheet" href="./winter.css?v=20261220" />
 </head>
-<body>
+<body class="opening">
   <div class="aurora aurora-a" aria-hidden="true"></div>
   <div class="aurora aurora-b" aria-hidden="true"></div>
   <div class="aurora aurora-c" aria-hidden="true"></div>
@@ -1337,6 +1340,7 @@ html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
   <canvas id="treeCanvas" aria-hidden="true"></canvas>
   <canvas id="photoCanvas" aria-hidden="true"></canvas>
+  <div id="signature" aria-label="Merry Christmas"><span id="signatureText">Merry Christmas</span></div>
 
   <div class="vignette" aria-hidden="true"></div>
   <div class="shade" aria-hidden="true"></div>
@@ -1344,7 +1348,7 @@ html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
 
   <header class="topbar">
     <div class="brand">
-      <h1>圣诞树</h1>
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="m14 2.4 1.1 4.7 4.3-2.3-2.3 4.3 4.7 1.1-4.7 1.1 2.3 4.3-4.3-2.3-1.1 4.7-1.1-4.7-4.3 2.3 2.3-4.3-4.7-1.1 4.7-1.1-2.3-4.3 4.3 2.3L14 2.4Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M14 18.5V26m-6 0h12M11 22h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><h1>圣诞快乐</h1>
     </div>
 
     <div class="controls">
@@ -1376,7 +1380,7 @@ html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
             <circle cx="12" cy="13.2" r="3.35"/>
           </svg>
         </span>
-        <span class="btn-label" id="cameraBtnLabel">开启手势</span>
+        <span class="btn-label" id="cameraBtnLabel">启动摄像头</span>
       </button>
     </div>
   </header>
@@ -1410,6 +1414,30 @@ html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div id="fistBlessing" aria-hidden="true" hidden></div>
+  <div id="celebration" hidden role="dialog" aria-modal="true" aria-label="圣诞快乐">
+    <h2>圣诞快乐</h2>
+    <svg viewBox="0 0 440 520" role="img" aria-label="闪耀的圣诞树">
+      <defs>
+        <radialGradient id="globe"><stop stop-color="#fff8d7"/><stop offset=".37" stop-color="#adddff"/><stop offset="1" stop-color="#267ccb"/></radialGradient>
+        <linearGradient id="bough" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8efff"/><stop offset=".42" stop-color="#75b9ff"/><stop offset="1" stop-color="#e5f4ff"/></linearGradient>
+        <filter id="christmasGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M220 17 225 30 239 30 228 39 232 53 220 45 208 53 212 39 201 30 215 30Z" fill="#fff5cc" filter="url(#christmasGlow)"/>
+      <ellipse cx="220" cy="477" rx="126" ry="17" fill="#56bfff" opacity=".16"/>
+      <path d="M220 48 262 131 244 128 297 214 274 209 334 296 305 289 371 370 69 370 135 289 106 296 166 209 143 214 196 128 178 131Z" fill="url(#bough)" fill-opacity=".18" stroke="url(#bough)" stroke-width="2"/>
+      <g fill="url(#globe)" filter="url(#christmasGlow)">
+        <circle cx="220" cy="57" r="4"/><circle cx="188" cy="143" r="3"/><circle cx="248" cy="161" r="4"/>
+        <circle cx="145" cy="229" r="4"/><circle cx="208" cy="219" r="3"/><circle cx="280" cy="248" r="4"/>
+        <circle cx="117" cy="312" r="3"/><circle cx="180" cy="301" r="5"/><circle cx="248" cy="323" r="3"/><circle cx="320" cy="309" r="5"/>
+      </g>
+      <g fill="none" stroke="url(#bough)" stroke-linecap="round" filter="url(#christmasGlow)">
+        <path d="M220 69C159 91 273 105 205 135S134 174 227 191s99 21 2 34-151 31-7 48 180 20-2 39-162 27-2 51 177 11 4 31" stroke-width="2.1"/>
+        <path d="M220 69c64 28-39 55 25 77s40 46-24 60-98 28-1 45 122 32 0 50-120 33-1 50" stroke-width="1.2" opacity=".6"/>
+      </g>
+      <path d="M200 371h40l8 83h-56z" fill="url(#bough)" fill-opacity=".28" stroke="#bfeeff" stroke-opacity=".6"/>
+    </svg>
+    <button id="homeBtn" type="button">回到圣诞树</button>
+  </div>
 
   
   <section class="story" id="story" role="dialog" aria-modal="true" aria-label="互动页面" aria-describedby="storyA11y" aria-hidden="true" tabindex="-1">
@@ -1524,6 +1552,7 @@ html.touchOnly #cameraBtn,html.touchOnly .camera-card{display:none!important}
   <script defer src="./postcard.js?v=615ea6e76e95"></script>
   <script defer src="./festive-weather.js?v=708d0c5f448e"></script>
 
+<script src="./scene.js?v=20261220"></script>
 <script>
 window.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -1630,6 +1659,11 @@ window.addEventListener("DOMContentLoaded", () => {
     openTarget: 0,
     gesture: "none",              // none | fist | open | ok | peace
     peaceSince: 0,
+    introDone: false,
+    rise: 0,
+    front: 0,
+    spiralTurn: 0,
+    celebrateSince: 0,
     photoFocusIndex: -1,
     photoFocusHoldUntil: 0,
     photoAimIndex: -1,
@@ -1750,7 +1784,9 @@ window.addEventListener("DOMContentLoaded", () => {
     const home=album.phase==="off"&&free&&!blessingActive;
     dock.hidden=!home;
     $("makeWish").hidden=orb;
-    $("easyHint").textContent=orb?"点照片放大　·　拖动光球　·　双击空白展开":app.mode==="camera"?"单掌成球　·　双掌展开　·　握拳收起":"双击树看照片　·　长按星星许愿";
+    $("easyHint").textContent=orb?"点照片放大　·　拖动光球　·　双击空白展开"
+      :app.mode==="camera"?"比 V 看圣诞快乐　·　握拳回树　·　双掌展开照片"
+      :phoneMode?"双击树看照片　·　长按星星许愿":"比 V 看圣诞快乐　·　单掌成球　·　握拳回树";
     $("snowMenu").hidden=!free||album.phase!=="grid";
     document.body.classList.toggle("sphereHold",!!orb);
     starHit.hidden=!home||orb||app.openness>.12||!starMetrics;
@@ -2106,12 +2142,33 @@ window.addEventListener("DOMContentLoaded", () => {
     blessingActive=false;
     fistBlessing.classList.remove("show");
     fistBlessing.hidden=true;
-    document.body.classList.remove("blessingMode");
+    $("celebration").hidden=true;
+    document.body.classList.remove("celebrationMode");
+    window.ChristmasWeather.setPaused(false);
+    if(app.mode==="camera")window.ChristmasWeather.setCameraActive(true);
     if(album.phase==="off")window.ChristmasWeather.setHeavy(false);
     treeCanvas.style.visibility=album.phase==="grid"?"hidden":"";
     drawTree.last=0;lastUiKey="";dockKey="";
   }
-  function showFistBlessing(){ return; }
+  function showFistBlessing(){
+    if(blessingActive||story.open||layerMode||!app.introDone)return;
+    blessingActive=true;
+    app.demo.pinned=false;app.demo.down=false;app.demo.keyOpen=false;
+    app.openness=app.openTarget=0;app.hand.visible=false;
+    closeAlbum();
+    app.camera.token++;
+    releaseCameraMedia();
+    app.mode="idle";
+    app.peaceSince=0;
+    document.body.classList.add("celebrationMode");
+    $("celebration").hidden=false;
+    window.ChristmasWeather.setPaused(true);
+    window.ChristmasWeather.setHeavy(false);
+    clearPhotoCanvas();
+    ctx.clearRect(0,0,view.w,view.h);
+    cameraCard.classList.remove("visible");
+    lastUiKey="";dockKey="";
+  }
 
   // ─────────────────────────────────────────────────────────────
   
@@ -2698,10 +2755,10 @@ window.addEventListener("DOMContentLoaded", () => {
     if (grid) {
       arrangeGrid(now);
     } else if(fingerOrb()){
-      const radius=Math.min(sphereR*.65,144,view.w*.247);
+      const radius=Math.min(sphereR*.72,198,view.w*.30);
       for(const card of photoCards){
         const i=card.index,angle=(i<4?i:i-1)*TAU/8-Math.PI*.75;
-        const side=Math.min(48,Math.max(27,radius*.44));
+        const side=Math.min(70,Math.max(42,radius*.36));
         card.x=app.sphere.x+(i===4?0:Math.cos(angle)*radius);
         card.y=app.sphere.y+(i===4?0:Math.sin(angle)*radius);
         card.baseW=side*Math.min(1,card.aspect);
@@ -2711,8 +2768,8 @@ window.addEventListener("DOMContentLoaded", () => {
     } else {
       for (const card of photoCards) {
         const layout = PHOTO_LAYOUT[card.index];
-        const boxW = view.treeH * 0.052 * layout.scale;
-        const boxH = view.treeH * 0.065 * layout.scale;
+        const boxW = view.treeH * 0.085 * layout.scale;
+        const boxH = view.treeH * 0.12 * layout.scale;
         let contentW = boxW;
         let contentH = boxW / Math.max(0.4, card.aspect);
         if (contentH > boxH) {
@@ -3340,9 +3397,9 @@ window.addEventListener("DOMContentLoaded", () => {
     const compact = view.w < 760 || view.h < 600;
     let treeH;
     if (compact) {
-      treeH = Math.min(view.h * 0.68, view.w * 1.18, 560);
+      treeH = Math.min(view.h * 0.75, view.w * 1.29, 620);
     } else {
-      treeH = Math.min(view.h * 0.76, view.w * 0.92, 820);
+      treeH = Math.min(view.h * 0.85, view.w * 0.98, 960);
     }
     view.treeH = Math.max(260, treeH);
     view.cx = view.w / 2;
@@ -3450,7 +3507,7 @@ window.addEventListener("DOMContentLoaded", () => {
       : 0;
     app.gustX += (gustTarget - app.gustX) * (1 - Math.exp(-dt * 3.4));
 
-    const sphereRadiusBase = Math.min(view.w * 0.36, view.h * 0.34, 350);
+    const sphereRadiusBase = Math.min(view.w * 0.40, view.h * 0.40, 450);
     const sphereTargetX = view.cx + (album.phase !== "off" ? 0 :
       (app.hand.visible ? app.hand.nx * Math.min(view.w * (fingerOrb()?.12:.23), view.treeH * .44) : 0)
       + app.gustX * 0.2);
@@ -3481,14 +3538,9 @@ window.addEventListener("DOMContentLoaded", () => {
     app.openness += (desired - app.openness) * (1 - Math.exp(-rate * dt));
     if (Math.abs(desired - app.openness) < 0.0008) app.openness = desired;
 
-    if (
-      app.mode === "camera" &&
-      app.gesture === "peace" &&
-      app.peaceSince &&
-      now - app.peaceSince > 320 &&
-      !story.open
-    ) {
-      app.peaceSince = 0;
+    if (app.mode==="camera" && app.gesture==="peace" && app.peaceSince
+      && now-app.peaceSince>760 && !blessingActive && !story.open && !layerMode) {
+      showFistBlessing();
     }
   }
 
@@ -3667,6 +3719,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const winterScene=window.XmasScene.mount({app,view,ctx,photoCtx,photoCards,PHOTO_LAYOUT,rand,clamp,smoothstep,TAU,getSprite,clearPhotoCanvas});
   function drawTree(now) {
     const t = now / 1000;
     const dt = Math.min(0.055, Math.max(0.001, (now - (drawTree.last || now)) / 1000));
@@ -3711,7 +3764,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (starMetrics && open < .83) {
       const starPoint = projectTreePoint({ bx: 0, by: starMetrics.y, bz: 0 }, cosY, sinY);
-      const starAlpha = Math.pow(1 - open, 2.8) * smoothstep(0.35, 0.95, intro);
+      const starAlpha = Math.pow(1 - open, 2.8) * (app.introDone?smoothstep(0.35,0.95,intro):0);
       const starSize = view.treeH * 0.071 * (0.96 + 0.04 * Math.sin(t * 1.55));
       if (starFlareSprite && starAlpha > 0.008) {
         const flareSize = view.treeH * 0.64;
@@ -3775,6 +3828,7 @@ window.addEventListener("DOMContentLoaded", () => {
       drawOrbBatch(orbBatches[2],t,dt,scale,cosSphereYaw,sinSphereYaw,cosSphereTilt,sinSphereTilt,false);
     } else for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
+      if(!app.introDone && p.by < .434-.965*app.rise)continue;
       if(interleave&&p.kind==="foliage"&&(i&1)===app.tickBit)continue;
       const mixT = idleTree?0:clamp((open - p.release * .72) / .38, 0, 1);
       const mix = mixT * mixT * (3 - 2 * mixT);
@@ -3857,6 +3911,7 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    winterScene.drawGarland(now,cosY,sinY,open);
     drawHandField(now);
 
     ctx.globalAlpha = 1;
@@ -3870,6 +3925,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const elapsed = (now - app.startTime) / 1000;
     app.intro = smoothstep(0.05, 1.25, elapsed);
 
+    if(!document.hidden && !app.introDone && (elapsed>=8.15||reducedMotion))finishOpening();
     if (document.hidden) {requestAnimationFrame(frame);return}
     if (story.open) {
       updateStoryFrame(now, dt);
@@ -3892,6 +3948,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
     updateAlbum(now);
     updateAppHandState(dt, now);
+    app.rise=reducedMotion?1:smoothstep(.35,7.65,elapsed);
+    app.spiralTurn=Math.sin(elapsed*.58)*.20;
+    app.front=Math.cos(now*.00017)*.095;
+    if(Math.abs(app.hand.vx)>.34&&!blessingActive)app.treeYaw+=clamp(app.hand.vx*dt*.28,-.028,.028);
+    winterScene.position();
 
     if(blessingActive){
       if(!drawBackground.last||now-drawBackground.last>100){
@@ -3917,6 +3978,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
     window.ChristmasWeather.frame(now);
     if (!layerMode) drawPhotoCloud(now,dt);
+    if(!blessingActive)winterScene.decorate(now);
     checkReading(now);
     syncUI(now);
     requestAnimationFrame(frame);
@@ -3945,7 +4007,7 @@ window.addEventListener("DOMContentLoaded", () => {
     let camMeta = "等待手掌";
 
     if (app.mode === "loading") {
-      camMeta = app.camera.stream?"正在载入手势":"等待授权";
+      camMeta = app.camera.stream?"启动本地手势识别…":"等待授权";
     } else if (app.mode === "camera") {
       if (!app.hasResults) {
         camMeta = "校准中";
@@ -3977,7 +4039,7 @@ window.addEventListener("DOMContentLoaded", () => {
     lastUiKey = uiKey;
     if (camMetaText.textContent !== camMeta) camMetaText.textContent = camMeta;
 
-    let btnLabel = "开启手势";
+    let btnLabel = "启动摄像头";
     let btnLoading = false;
     let btnDisabled = phoneMode;
     let btnActive = false;
@@ -3985,7 +4047,7 @@ window.addEventListener("DOMContentLoaded", () => {
       btnLabel = "取消";
       btnLoading = true;
     } else if (app.mode === "camera") {
-      btnLabel = "关闭手势";
+      btnLabel = "关闭摄像头";
       btnActive = true;
     }
     if (cameraBtnLabel.textContent !== btnLabel) cameraBtnLabel.textContent = btnLabel;
@@ -4380,7 +4442,7 @@ window.addEventListener("DOMContentLoaded", () => {
           pending = null;
         }
       };
-      timer = setTimeout(() => fail(new Error("worker-init-timeout")), 25000);
+      timer = setTimeout(() => fail(new Error("vision-init-timeout")), location.hostname==="127.0.0.1" ? 12000 : 25000);
       worker.postMessage({init:true, wasmRoot, options});
     });
   }
@@ -4388,7 +4450,7 @@ window.addEventListener("DOMContentLoaded", () => {
   async function ensureHandsLibrary() {
     if (app.camera.hands) return app.camera.hands;
     if (app.camera.libPromise) return app.camera.libPromise;
-    const initToken = app.camera.token;
+    // 单个页面共用识别线程，取消或重启摄像头不影响模型的初始化。
 
     app.camera.libPromise = (async () => {
       if (!/^https?:$/.test(window.location.protocol)) {
@@ -4396,7 +4458,7 @@ window.addEventListener("DOMContentLoaded", () => {
       }
 
       const vendorRoot = new URL("./vendor/", document.baseURI);
-      const bundleUrl = new URL("vision_bundle.js", vendorRoot).href;
+
       const wasmRoot = new URL("wasm", vendorRoot).href;
 
       const modelUrl = new URL("hand_landmarker.task", vendorRoot).href;
@@ -4413,16 +4475,12 @@ window.addEventListener("DOMContentLoaded", () => {
       }
       try {
         const hands = await createHandWorker(options, wasmRoot);
-        if (initToken !== app.camera.token) {
-          hands.close?.();
-          throw new Error("cancelled");
-        }
         app.camera.hands = hands;
         app.camera.libBase = "local worker";
         return app.camera.hands;
       } catch (error) {
         console.warn("手势工作线程初始化失败", error);
-        throw new Error("vision-worker-init-failed");
+        throw error.message==="vision-init-timeout" ? error : new Error("vision-worker-init-failed");
       }
     })().catch((err) => {
       app.camera.libPromise = null;
@@ -4687,7 +4745,7 @@ window.addEventListener("DOMContentLoaded", () => {
       if (wanted && devices.some((device) => device.deviceId === wanted)) camDeviceSelect.value = wanted;
     }
     const failed = cameraCard.classList.contains("failed");
-    cameraTools.dataset.open = failed || devices.length > 1 ? "1" : "0";
+    cameraTools.dataset.open = failed || (app.mode==="camera" && devices.length > 1) ? "1" : "0";
   }
 
   function markCameraFailure(err, tip) {
@@ -4696,7 +4754,10 @@ window.addEventListener("DOMContentLoaded", () => {
     app.camera.lastErrorName = name;
     app.camera.lastErrorDetail = String((err && (err.message || err.detail)) || "");
     cameraCard.classList.add("visible", "failed");
-    camErrorDetail.textContent = noFrames
+    camErrorDetail.textContent = err.message==="vision-init-timeout" ? "手势初始化超时"
+      : err.message?.startsWith("vision-") ? "手势识别未启动"
+      : err.message==="camera-open-timeout" ? "等待授权超时"
+      : noFrames
       ? "设备已打开，但始终没有画面"
       : name === "NotReadableError" || name === "TrackStartError"
         ? "设备被占用，或硬件开关关闭"
@@ -4717,7 +4778,12 @@ window.addEventListener("DOMContentLoaded", () => {
       stopCamera();
       return;
     }
-    if (phoneMode || app.mode === "loading") return;
+    if (phoneMode || app.mode === "loading" || !app.introDone) return;
+    if (location.protocol==="file:") {
+      showToast("请关闭网页，双击同文件夹里的「双击启动摄像头.bat」，再允许使用摄像头。",8500);
+      return;
+    }
+    if (blessingActive) hideFistBlessing();
     stopDemo();
     hideCameraFailure();
     const token = ++app.camera.token;
@@ -4769,10 +4835,10 @@ window.addEventListener("DOMContentLoaded", () => {
         tip = "点击地址栏左侧的摄像头图标，把权限改成“允许”，再点重试。";
       } else if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
         message = "没有找到可用摄像头。已切换到演示模式。";
-        tip = "确认摄像头没被禁用：ASUS 笔记本可按 F10 打开摄像头；也可以运行 camera-doctor.bat 检查驱动。";
+        tip = "请连接摄像头，检查电脑的摄像头开关和系统隐私设置，再点重试。";
       } else if (noFrames) {
         message = "摄像头已打开但没有画面，已切换到演示模式。";
-        tip = "常见原因：硬件开关关闭、被别的程序抢占、驱动卡住。先关掉微信视频 / ToDesk 远程摄像头，再运行 camera-doctor.bat 重置设备。";
+        tip = "请打开摄像头开关，关闭正在使用摄像头的程序后重试。";
       } else if (errName === "NotReadableError" || errName === "TrackStartError" || errName === "AbortError") {
         message = "摄像头无法启动，通常是被其他程序占用。已切换到演示模式。";
         tip = "先关闭微信视频、ToDesk 远程摄像头、会议软件，以及别的浏览器标签里的摄像头，再点重试。";
@@ -4781,7 +4847,7 @@ window.addEventListener("DOMContentLoaded", () => {
         tip = "";
         showPicker = false;
       } else if (rawMsg === "needs-http-server") {
-        message = "摄像头与手势引擎需要通过本地服务器打开，请使用随附的 start-server.bat。";
+        message = "摄像头与手势引擎需要通过本地服务器打开，请使用随附的 双击启动摄像头.bat。";
         tip = "";
         showPicker = false;
       } else if (rawMsg === "local-assets-unreachable") {
@@ -4789,17 +4855,15 @@ window.addEventListener("DOMContentLoaded", () => {
         tip = "";
         showPicker = false;
       } else if (rawMsg === "vision-init-timeout") {
-        message = "手势引擎启动超时，已切换到演示模式。可以稍后重试。";
-        tip = "";
-        showPicker = false;
+        tip = "请保持启动窗口打开，再点重试。";
+        showPicker = true;
       } else if (rawMsg === "camera-open-timeout") {
         message = "摄像头启动或权限响应超时，已切换到演示模式。可以稍后重试。";
         tip = "确认浏览器已允许摄像头，并检查摄像头是否被其他程序占用。";
         showPicker = true;
       } else if (rawMsg.indexOf("vision-") === 0 || rawMsg.indexOf("local-") === 0) {
-        message = "手势引擎初始化失败，已切换到演示模式。";
-        tip = "";
-        showPicker = false;
+        tip = "请用新版 Edge 或 Chrome 打开，并确认已完整解压 vendor 文件夹。";
+        showPicker = true;
       } else if (!navigator.mediaDevices) {
         message = "当前页面无法使用摄像头，请通过 localhost 或 HTTPS 打开。已进入演示模式。";
         tip = "";
@@ -4810,7 +4874,7 @@ window.addEventListener("DOMContentLoaded", () => {
       else showToast(message, 7200, true);
 
       setTimeout(() => {
-        if (app.mode === "idle" && !story.open) {
+        if (app.mode === "idle" && app.camera.token===token+1 && !story.open && !blessingActive) {
           startDemo();
         }
       }, 900);
@@ -4902,7 +4966,6 @@ window.addEventListener("DOMContentLoaded", () => {
         cam.sendFinished++;
         onHandsResults(result);
       } catch (error) {
-        if (!running()) return;
         if (!running()) return;
         cam.lastError = String(error?.stack || error);
         try { detector.close?.(); } catch (closeError) {}
@@ -5038,7 +5101,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function onHandsResults(results) {
-    if (app.mode !== "camera") return;
+    if (app.mode !== "camera" || blessingActive) return;
     app.hasResults = true;
     app.camera.hasResults = true;
     app.camera.lastResultAt = performance.now();
@@ -5154,6 +5217,11 @@ window.addEventListener("DOMContentLoaded", () => {
   // ─────────────────────────────────────────────────────────────
   
   // ─────────────────────────────────────────────────────────────
+  $("homeBtn").addEventListener("click",()=>{
+    hideFistBlessing();
+    app.gesture="none";app.peaceSince=0;app.camera.candidate="none";
+    if(app.mode==="idle" && !phoneMode) startCamera();
+  });
   cameraBtn.addEventListener("click", () => {
     if(phoneMode||layerMode || story.open || performance.now()-closedLayerAt<430)return;
     if (app.mode === "loading"){stopCamera();return}
@@ -5174,8 +5242,9 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   camDeviceSelect.addEventListener("change", () => {
+    if (app.mode === "loading" || !camDeviceSelect.value) return;
     saveCameraId(camDeviceSelect.value);
-    if (app.mode === "loading" || app.mode === "camera") return;
+    if (app.mode === "camera") stopCamera();
     startCamera();
   });
 
@@ -5223,7 +5292,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }, { passive: true });
 
   function isUiTarget(target) {
-    return !!layerMode || !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather, #winterReader, #tileButtons, #winterDock, #inkExit, #snowPen, dialog, #playDock, #starTouch, #penTools, #snowMenu, #catch-snow, #fistBlessing");
+    return !app.introDone || blessingActive || !!layerMode || !!target?.closest?.(".topbar, .camera-card, .toast, #christmas-weather, #winterReader, #tileButtons, #winterDock, #inkExit, #snowPen, dialog, #playDock, #starTouch, #penTools, #snowMenu, #catch-snow, #fistBlessing");
   }
 
   window.addEventListener("pointerdown", (event) => {
@@ -5339,6 +5408,7 @@ window.addEventListener("DOMContentLoaded", () => {
         hasResults: app.hasResults,
         hasHand: app.hasHand,
         peaceSince: Math.round(app.peaceSince || 0),
+        introDone:app.introDone,rise:Number(app.rise.toFixed(3)),blessingActive,
         photoFocusIndex: app.photoFocusIndex,
         photoAimIndex: app.photoAimIndex,
         photoDebugFocus: app.photoDebugFocus,
@@ -5346,6 +5416,7 @@ window.addEventListener("DOMContentLoaded", () => {
         storyOpen: story.open,
         storyPage: story.page,
         library: app.camera.libBase,
+        tree:{height:view.treeH,centerY:view.cy,yaw:app.treeYaw||0,front:app.front,rise:app.rise},
         pipeline: {
           sendStarted: app.camera.sendStarted,
           sendFinished: app.camera.sendFinished,
@@ -5364,6 +5435,27 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 
   const params = new URLSearchParams(window.location.search);
+  if(params.get("test")==="1"){
+    window.__xmas.testPeace=()=>{
+      if(app.mode!=="camera")return false;
+      app.gesture="peace";app.peaceSince=performance.now()-770;
+      updateAppHandState(1/60,performance.now());
+      return blessingActive;
+    };
+  }
+  function finishOpening(){
+    if (app.introDone) return;
+    app.introDone=true;
+    document.body.classList.remove("opening");
+    document.body.classList.add("inscribing");
+    setTimeout(()=>document.body.classList.remove("inscribing"),1100);
+    window.ChristmasWeather.setPaused(false);
+    dockKey="";
+    if(params.get("camera")==="1"&&!phoneMode){
+      startCamera();
+      return;
+    }
+  }
   if (params.get("demo") === "1") {
     setTimeout(() => {
       startDemo();
@@ -5402,6 +5494,9 @@ window.addEventListener("DOMContentLoaded", () => {
   // ─────────────────────────────────────────────────────────────
   
   // ─────────────────────────────────────────────────────────────
+  window.addEventListener("pagehide",()=>{
+    if(app.mode==="camera"||app.mode==="loading")stopCamera();
+  });
   if(mobileView)camVideo.style.objectFit="contain";
   if(phoneMode){
     cameraBtn.disabled=true;
@@ -5410,7 +5505,8 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   document.documentElement.classList.toggle("touchOnly",phoneMode);
   window.ChristmasWeather.mount();
-  cameraBtn.title = "单掌成球，双掌张开看九宫格，握拳收起";
+  window.ChristmasWeather.setPaused(true);
+  cameraBtn.title = "V 手势看圣诞快乐，单掌成球，双掌看照片，握拳回到圣诞树";
   initSprites();
   initPhotoCards();
   resize();

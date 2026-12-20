@@ -1,0 +1,62 @@
+
+html,body{background:#050d1e url("./aurora.webp") center/100% 100% no-repeat}
+@media(max-aspect-ratio:4/5){html,body{background-image:url("./aurora-mobile.webp")}}
+.aurora,.shade,.grain{display:none}
+.vignette{background:radial-gradient(ellipse 73% 70% at 50% 45%,transparent 46%,#01081936 77%,#03061655 100%)}
+#christmas-weather{opacity:.68}
+@font-face{font-family:Vibes;src:url("./GreatVibes-Regular.ttf") format("truetype");font-style:italic;font-display:swap}
+@font-face{font-family:Brush;src:url("./MaShanZheng-Christmas.ttf") format("truetype");font-display:swap}
+#signature{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;pointer-events:none;font:italic var(--sign-size,42px)/1.22 Vibes,"Palatino Linotype",serif;color:#fffaf0;text-shadow:0 0 8px #d1eaffad,0 0 22px #7fa8f69c,0 2px 5px #06102c;opacity:0;transition:opacity .38s}
+#signature::before,#signature::after{content:"";position:absolute;top:53%;width:.76em;height:1px;background:linear-gradient(90deg,transparent,#dfebff9d)}
+#signature::before{right:calc(100% + .26em)}
+#signature::after{left:calc(100% + .26em);transform:scaleX(-1)}
+#signatureText{display:block}
+body.inscribing #signatureText{animation:penStroke 1s cubic-bezier(.35,.08,.36,1) both}
+@keyframes penStroke{from{clip-path:inset(-34% 112% -34% -12%)}to{clip-path:inset(-34% -15% -34% -12%)}}
+body.opening :is(.topbar,#playDock,#winterDock,#starTouch,.camera-card,#snowMenu,.toast){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.opening .controls,body.opening #playDock button{pointer-events:none!important}
+.topbar,#playDock{transition:opacity .72s ease}
+.brand{gap:9px}.brand svg{width:23px;height:23px;color:#e4f8ff;filter:drop-shadow(0 0 5px #93edff88)}
+.brand h1{font:500 15px var(--sans);letter-spacing:.18em}
+.controls{gap:8px}
+.controls .btn,#playDock button{font:500 12px var(--sans);color:#edf7ff;border:1px solid #b8e2ff45;border-radius:23px;letter-spacing:.035em;background:#0b1c34a8;box-shadow:inset 0 1px 1px #bce3ff12,0 3px 12px #05132920;text-shadow:none;cursor:pointer;height:36px;padding:0 14px;transition:background .25s,border-color .25s}
+.controls .btn::before{display:none}
+.controls .btn svg{width:15px;height:15px;filter:none}
+.controls .btn.icon-only{width:36px;padding:0}
+.controls .btn.primary,.controls .btn.active{background:#e2f5ffeb;color:#102544;border-color:#f4fcff99}
+.controls .btn:hover,#playDock button:hover{background:#274469d6;color:white;border-color:#b2e9ffb3}
+.controls .btn.loading .spinner{border-color:#24577742;border-top-color:#174871}
+.camera-card:not(.failed) .cam-tools-row{display:none}
+#playDock{align-items:flex-end;right:clamp(18px,2.5vw,36px);left:auto;bottom:clamp(22px,3.2vh,42px);transform:none;gap:13px}
+#playDock button{height:34px;padding:0 13px;font-size:12px}
+#playDock small{color:#daebffcd;font-size:11.5px;letter-spacing:.035em}
+#playDock #makeWish{color:#ffe7ae;border-color:#ffe8be59}
+#playDock nav{gap:7px}
+#celebration{position:fixed;inset:0;z-index:45;display:grid;align-content:center;justify-items:center;text-align:center;pointer-events:none;overflow:hidden}
+#celebration[hidden]{display:none!important}
+#celebration h2{margin:0 0 -5px;font-family:Brush,KaiTi,STKaiti,serif;font-size:clamp(48px,9vh,96px);line-height:1.22;letter-spacing:.13em;padding-left:.13em;color:#fff7e0;background:linear-gradient(172deg,#f5ffff 12%,#fff6d7 48%,#ffda92 83%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 13px #ffdc8452);animation:lightsOn .84s ease-out both}
+#celebration>svg{display:block;width:min(46vw,49vh,420px);height:auto;margin:0 auto;overflow:visible;animation:lightsOn 1.3s ease both}
+#homeBtn{position:fixed;left:50%;bottom:max(27px,8vh);translate:-50%;pointer-events:auto;white-space:nowrap;height:42px;padding:0 24px;color:#eff9ff;border:1px solid #b8e2ff78;border-radius:24px;background:#102a48dc;font:500 13px var(--sans);letter-spacing:.06em;box-shadow:0 4px 20px #0006;cursor:pointer}
+#homeBtn:hover{background:#2d5885}
+body.celebrationMode .topbar,body.celebrationMode #playDock,body.celebrationMode #winterDock,body.celebrationMode #starTouch,body.celebrationMode .camera-card,body.celebrationMode #snowMenu,body.celebrationMode #treeCanvas,body.celebrationMode #photoCanvas,body.celebrationMode #signature{display:none!important}
+@keyframes lightsOn{0%{opacity:0;scale:.86}100%{opacity:1;scale:1}}
+@media(max-width:1050px),(max-aspect-ratio:13/10){
+  #playDock{align-items:center;left:50%;transform:translateX(-50%);right:auto;bottom:max(13px,calc(env(safe-area-inset-bottom) + 8px));gap:8px}
+  #playDock button{height:35px}
+  .brand h1{font-size:13px}.brand svg{width:20px;height:20px}.brand{gap:5px}
+  .controls .btn{height:33px;font-size:11px;padding:0 11px}.controls .btn.icon-only{width:33px}
+}
+@media(max-width:760px){
+  .controls{gap:5px}.controls .btn{padding:0 9px}.controls .btn:not(.icon-only) .btn-icon{display:none}
+  #playDock small{font-size:10.5px}#playDock button{height:34px;font-size:11px;padding:0 10px}
+  #signature::before,#signature::after{width:.42em}
+}
+@media(max-width:390px){.brand h1{display:none}#playDock{gap:6px}#playDock button{padding:0 9px}}
+@media(max-height:530px) and (min-aspect-ratio:4/3){
+  #playDock{left:auto;right:14px;transform:none;align-items:flex-end}
+  #playDock nav{flex-direction:column;align-items:flex-end}#easyHint{display:none}
+  .controls .btn{font-size:10px;height:30px}#signature{top:79%!important;--sign-size:20px!important}
+  #celebration h2{font-size:48px}#celebration>svg{width:min(43vh,300px)}#homeBtn{bottom:8px;height:33px}
+}
+@media(prefers-reduced-motion:reduce){#signature,#signatureText,#celebration>svg,#celebration h2,.topbar,#playDock{transition:none!important;animation:none!important}}
+
