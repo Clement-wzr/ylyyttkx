@@ -146,12 +146,12 @@
           <circle cx="53" cy="23" r="6" fill="#a7121c"/>
           <path d="M46 12h-1m-6 9h1m10 0h1" stroke="#ffc395" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
-        <h2 id="xmas-greeting">圣诞快乐</h2>
+        <h2 id="xmas-greeting">礼物</h2>
         <p class="wish" id="xmas-wish"></p>
         <div class="rule" aria-hidden="true">✦</div>
         <button type="button" class="replay" hidden>再听一次</button>
       </article>
-      <button type="button" class="close" aria-label="关闭祝福" autofocus>
+      <button type="button" class="close" aria-label="关闭" autofocus>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
           <path d="m5 5 10 10M5 15 15 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
@@ -159,20 +159,8 @@
     </dialog>`;
 
   const wishes = [
-    '愿你回家的路上，盏盏灯都暖。',
-    '愿你在初雪里，遇见想见的人。',
-    '愿你的心愿，都有好消息。',
-    '愿你今晚好梦，醒来有惊喜。',
-    '愿你一抬头，就看见满天星光。',
-    '愿平安和好运，陪你走过四季。',
-    '愿你和喜欢的人，一起看雪。',
-    '愿每一份努力，都结出甜甜的果。',
-    '愿你的每个清晨，都有好心情。',
-    '愿你惦记的人，也正惦记着你。',
-    '愿你有热茶暖手，有知己相伴。',
-    '愿新的一年，常有欢笑相随。'
+    ""
   ];
-
   function makePlayer(replay) {
     let context, audio, gain, token = 0;
     function stop() {
@@ -343,7 +331,7 @@
       b.gold = special;
       if (special) gold = b;
       b.el.classList.toggle('gold', special);
-      b.el.setAttribute('aria-label', special ? '打开金色福袋，听祝福' : '打开福袋');
+      b.el.setAttribute('aria-label', special ? '打开金色福袋' : '打开福袋');
       const available = wishes.filter(w => !bags.some(other => other.wish === w));
       b.wish = available[Math.floor(Math.random() * available.length)];
     }
@@ -378,11 +366,11 @@
         b.opened = true;
         b.pressed = b.hover = b.focused = false;
         el.style.visibility = 'hidden';
-        wish.textContent = b.wish;
-        replay.hidden = !b.gold;
+        wish.textContent = '';
+        replay.hidden = true;
         dialog.classList.toggle('gold', b.gold);
         dialog.showModal();
-        if (b.gold) player.play();
+
       });
     }
     dialog.querySelector('.close').addEventListener('click', () => dialog.close());

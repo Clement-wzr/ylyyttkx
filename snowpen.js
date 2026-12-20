@@ -10,7 +10,7 @@
   const p=ink.getContext('2d'), g=p.createRadialGradient(20,20,0,20,20,20);
   g.addColorStop(0,'#ffffff');g.addColorStop(.14,'#fff5ca');g.addColorStop(.32,'#ffe9bc98');
   g.addColorStop(.55,'#9ccfff48');g.addColorStop(1,'#97bcff00');p.fillStyle=g;p.fillRect(0,0,40,40);
-  let phrase='圣诞快乐',mode='', points=[], start=0, last, pointer, finish, raf;
+  let phrase='' ,mode='', points=[], start=0, last, pointer, finish, raf;
   function size(){
     const d=Math.min(1.65,devicePixelRatio||1);
     canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx.setTransform(d,0,0,d,0,0);
@@ -18,7 +18,7 @@
   }
   function targets(){
     const mask=document.createElement('canvas'),c=mask.getContext('2d',{willReadFrequently:true});
-    const wish=phrase!=='圣诞快乐';mask.width=600;mask.height=wish?318:172;
+    const wish=phrase!=='';mask.width=600;mask.height=wish?318:172;
     c.font='bold 128px "Microsoft YaHei","PingFang SC",sans-serif';
     c.textAlign='center';c.textBaseline='middle';if(wish){const chars=Array.from(phrase),n=chars.length>7?Math.ceil(chars.length/2):chars.length;
     c.font='bold '+Math.min(112,Math.floor(550/n))+'px "Microsoft YaHei","PingFang SC",sans-serif';
@@ -61,10 +61,10 @@
         alpha=Math.max(0,1-fall/2.2);r*=1-.27*fall;
         points[keep++]=a;
       }
-      ctx.globalAlpha=alpha;ctx.drawImage(end&&phrase!=="圣诞快乐"?gold:ink,x-r/2,y-r/2,r,r);
+      ctx.globalAlpha=alpha;ctx.drawImage(end&&phrase!==""?gold:ink,x-r/2,y-r/2,r,r);
     }
     if(!end)points.length=keep;
-    if(end&&phrase!=="圣诞快乐"){
+    if(end&&phrase!==""){
       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.78;
       ctx.fillStyle='#ffe2a7';ctx.font='14px serif';ctx.textAlign='center';
       ctx.fillText('✦　愿望已点亮　✦',innerWidth*.5,innerHeight*.5+Math.min(innerHeight*.32,innerWidth*.29,220));
@@ -93,7 +93,7 @@
   canvas.onpointerdown=e=>{e.stopPropagation();if(mode!=='ink'||pointer!=null)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);last=null;append(e)};
   canvas.onpointermove=e=>{if(e.pointerId===pointer)append(e)};
   canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer){last=null;pointer=null}};
-  window.SnowPen={write:()=>{window.snowSignature=[];show('ink')},stop,finale:done=>{phrase='圣诞快乐';show('final',done)},wish:(text,done)=>{phrase=text;show('final',done)}};
+  window.SnowPen={write:()=>{window.snowSignature=[];show('ink')},stop,finale:done=>{phrase='' ;show('final',done)},wish:(text,done)=>{phrase=text;show('final',done)}};
 })();
 
 

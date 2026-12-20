@@ -138,7 +138,7 @@
         <svg width="21" height="21" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg>
       </button>
     </header>
-    <p class="hint" id="gameHint">点按或拖动圣诞袜，接满 5 个福袋拆祝福</p>
+    <p class="hint" id="gameHint">点按或拖动圣诞袜，接满 5 个福袋</p>
     <div class="safe"></div>
     <div class="reward" hidden>
       <article class="letter" role="status">
@@ -148,8 +148,8 @@
           <circle cx="48" cy="27" r="8" fill="#edac48"/>
         </svg>
         <div class="kicker">✦　五福集齐　✦</div>
-        <h2>圣诞快乐</h2>
-        <p>愿你许下的五个心愿，<br>都在来年的春天悄悄发芽。</p>
+        <h2>完成</h2>
+        <p>五个心愿已记录。</p>
         <div class="actions"><button type="button" class="done">关闭</button><button type="button" class="again">再来一次</button></div>
       </article>
     </div>

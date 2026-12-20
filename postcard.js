@@ -18,9 +18,9 @@
   #postcard button{font-size:13px;min-height:38px}
   </style><div class="pcTop"><span>冬日明信片</span><button id="pcClose" aria-label="关闭">×</button></div>
   <img alt="明信片预览" id="pcPicture"><div class="pcNav"><button aria-label="上一张" id="pcPrev">‹</button><span id="pcNumber"></span><button aria-label="下一张" id="pcNext">›</button></div>
-  <select id="pcWish" aria-label="选择祝福"></select><div class="pcActions"><button id="pcSign">手写签名</button><button id="pcErase" hidden>清空</button><button id="pcShare" hidden>分享</button></div><div id="pcSignArea" hidden><canvas id="pcPen" width="900" height="300"></canvas></div><a id="pcDownload" download="圣诞明信片.png">保存明信片</a><small>也可长按上方图片保存</small>`;
+  <div class="pcActions"><button id="pcSign">手写签名</button><button id="pcErase" hidden>清空</button><button id="pcShare" hidden>分享</button></div><div id="pcSignArea" hidden><canvas id="pcPen" width="900" height="300"></canvas></div><a id="pcDownload" download="圣诞明信片.png">保存明信片</a><small>也可长按上方图片保存</small>`;
   document.body.append(d);
-  const get=id=>d.querySelector("#"+id), sel=get("pcWish"), pic=get("pcPicture"),save=get("pcDownload");
+  const get=id=>d.querySelector("#"+id), pic=get("pcPicture"),save=get("pcDownload");
   const sheet=document.createElement("canvas");sheet.width=sheet.height=1;
   const c=sheet.getContext("2d");
   let index=0,callback,seq=0;
@@ -76,14 +76,12 @@
         c.fillStyle="rgba(218,239,255,"+(.19+i%5*.1)+")";c.beginPath();c.arc(x,y,1+i%4*.65,0,Math.PI*2);c.fill();
       }
       c.strokeStyle="#dab985";c.lineWidth=2;c.strokeRect(36,36,1008,1368);
-      label("Merry Christmas",540,121,"italic 76px Georgia,serif","#ffe2b2");
+      
       const k=Math.min(870/img.naturalWidth,860/img.naturalHeight);
       const w=img.naturalWidth*k,h=img.naturalHeight*k;
       const x=(1080-w)/2,y=630-h/2;
       c.save();c.shadowBlur=42;c.shadowColor="#0008";c.fillStyle="#fff6e8";c.fillRect(x-18,y-18,w+36,h+36);c.restore();
       c.drawImage(img,x,y,w,h);
-      const lines=WINTER.notes[+sel.value].split("\n");
-      lines.forEach((line,i)=>label(line,540,1195+(i-(lines.length-1)*.5)*68,'48px "KaiTi","Songti SC",serif',"#fff8e4"));
       const when=new Date();
       const date=[when.getFullYear(),when.getMonth()+1,when.getDate()].map(k=>String(k).padStart(2,"0")).join("  ·  ");
       label("✦     "+date+"     ✦",540,1340,"30px Georgia,serif","#e9cb96");
@@ -101,7 +99,7 @@
   function change(delta){index=(index+delta+9)%9;refresh()}
   get("pcPrev").onclick=()=>change(-1);get("pcNext").onclick=()=>change(1);
   get("pcClose").onclick=()=>d.close();
-  get("pcClose").addEventListener("touchend",e=>{if(e.cancelable){e.preventDefault();d.close()}},{passive:false});sel.onchange=refresh;
+  get("pcClose").addEventListener("touchend",e=>{if(e.cancelable){e.preventDefault();d.close()}},{passive:false});
   d.onclose=()=>{++seq;sheet.width=sheet.height=1;if(pic.src.startsWith("blob:"))URL.revokeObjectURL(pic.src);blob=null;pic.removeAttribute("src");save.removeAttribute("href");const done=callback;callback=null;done?.()};
   for(const event of ["pointerdown","pointerup","click","keydown","keyup"])d.addEventListener(event,e=>e.stopPropagation());
   window.WinterPostcard={open(i,done){index=i;callback=done;area.hidden=true;get("pcErase").hidden=true;get("pcSign").textContent="手写签名";
@@ -117,7 +115,7 @@
         if(p.start)pen.moveTo(x-.1,y);pen.lineTo(x,y)
       }
       pen.stroke();drawn=true;window.snowSignature=null;
-    }sel.replaceChildren(...WINTER.notes.map((t,j)=>new Option(t.replace(/\n/g," "),j)));sel.value=i;d.showModal();refresh()}};
+    }d.showModal();refresh()}};
 })();
 
 
